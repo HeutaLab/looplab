@@ -8,7 +8,7 @@ import { CopyCodeModal } from "../ui/CopyCodeModal.jsx";
 import { NoteHighway } from "../ui/NoteHighway.jsx";
 import { BigButton, Chip, Mentor } from "../ui/controls.jsx";
 
-export function YourTurnPhase({ level, playInfo, playTag, elapsed, playLines, stopAll, completePhase }) {
+export function YourTurnPhase({ mentor, level, playInfo, playTag, elapsed, playLines, stopAll, completePhase }) {
   const yt = level.yourTurn;
   const pal = yt.palette;
   const [inner, setInner] = useState([]);
@@ -42,7 +42,7 @@ export function YourTurnPhase({ level, playInfo, playTag, elapsed, playLines, st
   return (
     <div className={PHASE["gap-3"].grid}>
       <div className={PHASE["gap-3"].watch}>
-      <Mentor text={allMet ? "All goals unlocked — press play and take a bow." : yt.mentor} />
+      <Mentor who={mentor && mentor.name} text={allMet ? "All goals unlocked — press play and take a bow." : yt.mentor} />
       <div aria-live="polite">
         {yt.goals.map((g, i) => (
           <div key={i} className="flex items-center gap-2 py-1 text-sm" style={{ color: goalsMet[i] ? C.green : C.dim }}>

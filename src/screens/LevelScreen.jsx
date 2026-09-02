@@ -1,4 +1,5 @@
 import React from "react";
+import { CREW } from "../data/crew.js";
 import { PHASES } from "../data/levels.js";
 import { BuildPhase } from "../phases/BuildPhase.jsx";
 import { TogetherPhase } from "../phases/TogetherPhase.jsx";
@@ -9,15 +10,31 @@ import { Stars } from "../ui/controls.jsx";
 
 export function LevelScreen(props) {
   const { level, levelIdx, phase, setPhase, stars, back } = props;
+  /* The map sends the child to a person — "three stars with Reverb, then come
+     and see me" — so the person has to be here when they arrive. Until the
+     mentor sessions are built they do not speak yet; the header is the
+     introduction, and it is the difference between an appointment kept and a
+     name that led nowhere. */
+  const mentor = CREW[levelIdx];
   return (
     <div className="flex flex-col gap-3">
       <div className="flex items-center gap-3">
         <button onClick={back} aria-label="Back to the map" className="text-xl" style={{ color: C.dim, minWidth: 44, minHeight: 44 }}>
           ←
         </button>
+        {mentor && (
+          <img
+            src={mentor.art}
+            alt=""
+            width={38}
+            height={38}
+            style={{ width: 38, height: 38, flexShrink: 0, borderRadius: 8, objectFit: "cover", border: `1px solid ${C.line}` }}
+          />
+        )}
         <div className="flex-1">
           <div className="text-[11px] font-bold uppercase" style={{ color: C.dim, letterSpacing: "0.16em" }}>
             Level {levelIdx + 1}
+            {mentor && ` \u00b7 with ${mentor.name}`}
           </div>
           <h1 className="text-lg font-semibold">{level.title}</h1>
         </div>
@@ -63,9 +80,9 @@ export function LevelScreen(props) {
           );
         })}
       </div>
-      {phase === 0 && <WatchPhase {...props} key={`w${levelIdx}`} />}
-      {phase === 1 && <TogetherPhase {...props} key={`t${levelIdx}`} />}
-      {phase === 2 && (level.build ? <BuildPhase {...props} key={`b${levelIdx}`} /> : <YourTurnPhase {...props} key={`y${levelIdx}`} />)}
+      {phase === 0 && <WatchPhase {...props} mentor={mentor} key={`w${levelIdx}`} />}
+      {phase === 1 && <TogetherPhase {...props} mentor={mentor} key={`t${levelIdx}`} />}
+      {phase === 2 && (level.build ? <BuildPhase {...props} mentor={mentor} key={`b${levelIdx}`} /> : <YourTurnPhase {...props} mentor={mentor} key={`y${levelIdx}`} />)}
       {/* Advice for a real problem, not a permanent footer on every screen —
           it shows once, on the phase where they have not yet heard anything. */}
       {phase === 0 && stars === 0 && (

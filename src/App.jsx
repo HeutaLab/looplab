@@ -14,6 +14,7 @@ import { TeacherPanel } from "./screens/TeacherPanel.jsx";
 import { device, profiles } from "./state/profiles.js";
 import { mergeProgress } from "./state/progressCode.js";
 import { C, TYPE } from "./theme.js";
+import { CREW } from "./data/crew.js";
 import { CelebrateOverlay } from "./ui/CelebrateOverlay.jsx";
 import { BigButton, Chip } from "./ui/controls.jsx";
 
@@ -288,6 +289,7 @@ export default function LoopLab() {
         {celebrate && (
           <CelebrateOverlay
             level={level}
+            mentor={CREW[levelIdx]}
             hasNext={levelIdx < LEVELS.length - 1}
             onMap={() => {
               setCelebrate(false);

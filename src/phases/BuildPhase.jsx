@@ -9,7 +9,7 @@ import { CopyCodeModal } from "../ui/CopyCodeModal.jsx";
 import { NoteHighway } from "../ui/NoteHighway.jsx";
 import { BigButton, Chip, Mark, Mentor } from "../ui/controls.jsx";
 
-export function BuildPhase({ level, playInfo, playTag, elapsed, playMulti, stopAll, completePhase, draft, saveDraft, clearDraft }) {
+export function BuildPhase({ mentor, level, playInfo, playTag, elapsed, playMulti, stopAll, completePhase, draft, saveDraft, clearDraft }) {
   const b = level.build;
   /* Restore whatever this player had open here last time. Read once on mount,
      so a save landing mid-lesson never yanks the editor out from under them. */
@@ -113,6 +113,7 @@ export function BuildPhase({ level, playInfo, playTag, elapsed, playMulti, stopA
     <div className={PHASE["gap-3"].grid}>
       <div className={PHASE["gap-3"].watch}>
       <Mentor
+        who={mentor && mentor.name}
         text={
           finished
             ? "Every stage complete — you wrote that whole thing yourself. That's real live-coding."

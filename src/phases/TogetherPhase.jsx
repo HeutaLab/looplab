@@ -7,7 +7,7 @@ import { CodeLine } from "../ui/CodeLine.jsx";
 import { NoteHighway } from "../ui/NoteHighway.jsx";
 import { BigButton, Chip, Mentor } from "../ui/controls.jsx";
 
-export function TogetherPhase({ level, playInfo, playTag, elapsed, playLines, playMulti, stopAll, completePhase }) {
+export function TogetherPhase({ mentor, level, playInfo, playTag, elapsed, playLines, playMulti, stopAll, completePhase }) {
   const tg = level.together;
   const bpm = tg.bpm || 60;
   const play = (lines, tag, onEnd, maxDur = 0) =>
@@ -72,7 +72,7 @@ export function TogetherPhase({ level, playInfo, playTag, elapsed, playLines, pl
   return (
     <div className={PHASE["gap-3"].grid}>
       <div className={PHASE["gap-3"].watch}>
-      <Mentor text={won ? "That is the track. The star is yours." : tg.mentor} />
+      <Mentor who={mentor && mentor.name} text={won ? "That is the track. The star is yours." : tg.mentor} />
       <NoteHighway playInfo={playInfo} elapsed={elapsed} />
       </div>
       <div className={PHASE["gap-3"].edit}>

@@ -4,14 +4,16 @@ import { C, CHANNEL, TYPE } from "../theme.js";
 /* DJ Loop still talks, but not out of a chat bubble with a robot avatar —
    that is every assistant on the internet. The voice is typographic now: a
    named speaker and a rule, the way a script marks who is talking. */
-export function Mentor({ text }) {
+export function Mentor({ text, live = true, who = "DJ Loop" }) {
   return (
-    <div role="status" aria-live="polite" style={{ borderLeft: `2px solid ${C.violet}`, paddingLeft: 12 }}>
+    /* Announce only where the advice actually changes. On a screen whose copy
+       is fixed, a live region just talks over the heading on arrival. */
+    <div role={live ? "status" : undefined} aria-live={live ? "polite" : undefined} style={{ borderLeft: `2px solid ${C.violet}`, paddingLeft: 12 }}>
       <div
         className="text-[10px] font-bold uppercase"
         style={{ color: C.violet, letterSpacing: "0.16em" }}
       >
-        DJ Loop
+        {who}
       </div>
       <div className="text-sm" style={{ color: C.ink, lineHeight: 1.45, maxWidth: "62ch" }}>
         {/* DJ Loop names code in backticks. Those used to reach the screen as
@@ -77,7 +79,10 @@ export function BigButton({ onClick, disabled, color = C.pink, why, children }) 
    whatever size the platform feels like. This is a star we drew. */
 export function Stars({ n, size = 13 }) {
   return (
-    <span className="inline-flex items-center gap-[3px]" aria-label={`${n} of 3 stars`}>
+    /* role="img" is load-bearing, not decoration: a bare <span> maps to
+       role=generic, ARIA forbids aria-label there, and browsers drop it — so
+       the stars announced as nothing at all while looking correct. */
+    <span role="img" className="inline-flex items-center gap-[3px]" aria-label={`${n} of 3 stars`}>
       {[0, 1, 2].map((i) => (
         <svg key={i} width={size} height={size} viewBox="0 0 20 20" aria-hidden="true">
           <path
@@ -156,12 +161,16 @@ export function Crowd({ hype }) {
 
 /* A quiet section rule. The app used to mark sections with an emoji and a
    line of shouty caps; the caps do the job on their own. */
+/* A real heading, styled to look like a rule. It reads identically and it
+   gives the map the section headings a child on a screen reader needs to jump
+   between — before this the whole screen had one heading and the rotor landed
+   nowhere. */
 export function Rule({ children }) {
   return (
     <div className="flex items-center gap-3">
-      <span className="text-[11px] font-bold uppercase" style={{ color: C.dim, letterSpacing: "0.18em" }}>
+      <h2 className="text-[11px] font-semibold uppercase" style={{ color: C.dim, letterSpacing: "0.18em" }}>
         {children}
-      </span>
+      </h2>
       <span className="h-px flex-1" style={{ background: C.line }} />
     </div>
   );

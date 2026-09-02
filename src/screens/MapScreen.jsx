@@ -1,6 +1,7 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
+import { AMP, CREW } from "../data/crew.js";
 import { LEVELS } from "../data/levels.js";
-import { TRACKS, trackOpen } from "../data/tracks.js";
+import { TRACK_LEVELS, TRACKS, levelsDone, trackOpen } from "../data/tracks.js";
 import { C, CHANNEL, CLUB, TYPE } from "../theme.js";
 import { Chip, Mentor, Rule, Stars } from "../ui/controls.jsx";
 
@@ -10,6 +11,39 @@ export function MapScreen({ stars, records, loaded, persist, playerName, onOpen,
   /* The crate grows with the Studio, so the door says how much of it is
      open — a child can see that finishing a level opens a record. */
   const openTracks = TRACKS.filter((_, i) => trackOpen(i, stars, records)).length;
+  /* "finish Studio levels to open more" was true and useless: the crate opens
+     at 5 finished levels and again at 6, so a child who finished a third and a
+     fourth watched the counter sit still. This says how many are actually
+     left. */
+  const doneLevels = levelsDone(stars);
+  const nextGate = TRACK_LEVELS.filter((n) => n > doneLevels).sort((a, b) => a - b)[0];
+  const toNextRecord = nextGate ? nextGate - doneLevels : 0;
+  /* Met, not mastered. A child who has Reverb's level open has met Reverb,
+     whether or not they have earned a star from him yet — counting stars would
+     say "0 of 6 met" with his face on the screen. */
+  const met = CREW.filter((_, i) => i === 0 || stars[i - 1] >= 3).length;
+  /* Where the child is: the first level they have not finished. Not "in
+     session" — nothing is running — just the one they are up to. */
+  const now = LEVELS.findIndex((_, i) => (i === 0 || stars[i - 1] >= 3) && stars[i] < 3);
+
+  /* Tapping a locked mentor used to do nothing at all. The reason is written
+     in the row where everyone can read it, and this repeats it to a screen
+     reader on the tap, so the row answers instead of swallowing the press. */
+  const [said, setSaid] = useState("");
+  /* Two things this has to survive. Pressing the same locked row twice sets an
+     identical string, React bails out, the text node never changes and a live
+     region only speaks on mutation — so the second press was silent, and the
+     child pressing twice is the one who missed it the first time. And left
+     standing, the sentence sits in the reading order for the rest of the visit
+     with nothing around it. So: alternate an inaudible trailing space, and
+     clear it once it has been read. */
+  const say = (msg) => setSaid((s) => (s.trimEnd() === msg ? msg + " " : msg));
+  useEffect(() => {
+    if (!said) return;
+    const t = setTimeout(() => setSaid(""), 4000);
+    return () => clearTimeout(t);
+  }, [said]);
+
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-1 pt-2">
@@ -35,67 +69,154 @@ export function MapScreen({ stars, records, loaded, persist, playerName, onOpen,
           </div>
         )}
       </div>
-      <Mentor text="Train in the Studio, then take the booth in The Club: fix real dance tracks, then perform them live and keep the crowd jumping. Let's go!" />
-      <Rule>The Studio</Rule>
-      {/* A list, not six identical cards with an emoji in a rounded square.
-          What identifies a level is the code it teaches, so the code is what
-          the row shows — set in the same monospace it will be written in. */}
-      <div className="flex flex-col">
-        {LEVELS.map((lv, i) => {
+      <Mentor live={false} text="Train in the Studio, then take the booth in The Club: fix real dance tracks, then perform them live and keep the crowd jumping. Let's go!" />
+
+      <div className="flex items-baseline justify-between gap-3">
+        <Rule>Your crew</Rule>
+        <span className="shrink-0 text-[11px]" style={{ color: C.dim }}>
+          {met} of {CREW.length} met
+        </span>
+      </div>
+
+      {/* Six levels, six people. The row still leads with the code the level
+          teaches — that is what tells one level from another — but it is now
+          somebody's line rather than a label, so the map reads as a crew you
+          are working through rather than a list of topics.
+
+          Column-major on a wide screen, so reading down a column follows the
+          curriculum and the tab order follows the eye. */}
+      <ul role="list" className="grid grid-cols-1 lg:auto-cols-fr lg:grid-flow-col lg:grid-cols-none lg:grid-rows-3 lg:gap-x-6">
+        {CREW.map((m, i) => {
           const unlocked = i === 0 || stars[i - 1] >= 3;
           const st = stars[i];
+          const isNow = i === now;
+          const lv = LEVELS[i];
           return (
-            <button
-              key={lv.id}
-              onClick={() => unlocked && onOpen(i)}
-              disabled={!unlocked}
-              className="flex items-center gap-4 py-3 pl-4 pr-2 text-left"
-              style={{
-                borderLeft: `2px solid ${st >= 3 ? C.green : unlocked ? CHANNEL[i % CHANNEL.length] : C.line}`,
-                borderBottom: `1px solid ${C.line}`,
-                opacity: unlocked ? 1 : 0.45,
-                minHeight: 60,
-              }}
-            >
-              <span className="text-lg font-bold tabular-nums" style={{ fontFamily: TYPE.code, color: unlocked ? C.dim : C.line, minWidth: 22 }}>
-                {i + 1}
-              </span>
-              <span className="flex-1">
-                <span className="block font-semibold" style={{ letterSpacing: "0.006em" }}>{lv.title}</span>
-                <span className="block text-xs" style={{ fontFamily: TYPE.code, color: C.dim }}>
-                  {unlocked ? lv.blurb : "Finish the level above to unlock"}
+            <li key={lv.id}>
+              <button
+                /* Locked rows stay focusable and keep aria-disabled rather than
+                   taking the disabled attribute: disabled makes the row
+                   unreachable by keyboard, so the child who most needs to hear
+                   why it is shut is the one who cannot get to it. */
+                aria-disabled={!unlocked || undefined}
+                aria-current={isNow ? "step" : undefined}
+                onClick={() => (unlocked ? onOpen(i) : say(`${m.name} is locked. ${m.locked}`))}
+                className="flex h-full w-full items-center gap-3 py-2.5 pl-4 pr-2 text-left"
+                style={{
+                  borderLeft: `2px solid ${st >= 3 ? C.green : isNow ? C.pink : unlocked ? CHANNEL[i % CHANNEL.length] : C.line}`,
+                  borderBottom: `1px solid ${C.line}`,
+                  minHeight: 64,
+                }}
+              >
+                <img
+                  src={m.art}
+                  alt=""
+                  width={46}
+                  height={46}
+                  style={{
+                    width: 46,
+                    height: 46,
+                    flexShrink: 0,
+                    borderRadius: 8,
+                    objectFit: "cover",
+                    border: `1px solid ${st >= 3 ? C.green : isNow ? C.pink : unlocked ? C.line : "transparent"}`,
+                    /* Greyed, not faded. An opacity on the row would take the
+                       text and the focus ring down with it, and locked text at
+                       45% measures 2.4:1 — below anything readable. */
+                    filter: unlocked ? "none" : "grayscale(0.9)",
+                  }}
+                />
+                <span className="min-w-0 flex-1">
+                  <span className="block" style={{ fontSize: 16, fontWeight: 600, color: unlocked ? C.ink : C.dim, letterSpacing: "0.006em" }}>
+                    {/* The level number stays, quietly. The map is people now,
+                        so a row is "Sample Sam", not "Level 3: Drum Machine" —
+                        but a teacher saying "open level 3" still has something
+                        to point at. */}
+                    <span className="tabular-nums" style={{ fontFamily: TYPE.code, fontSize: 13, fontWeight: 500, color: C.dim }}>
+                      {i + 1}
+                      {"  "}
+                    </span>
+                    {m.name}
+                    <span style={{ fontFamily: TYPE.code, fontSize: 13, fontWeight: 500, color: unlocked ? (isNow ? C.pink : C.aqua) : C.dim }}>
+                      {" · "}
+                      {m.token}
+                    </span>
+                    {isNow && (
+                      <span
+                        className="ml-2 align-middle text-[11px] font-semibold uppercase"
+                        /* nowrap or the separator wraps off on its own and the
+                           row ends on a dangling middot */
+                        style={{ color: C.pink, letterSpacing: "0.12em", whiteSpace: "nowrap" }}
+                      >
+                        · You're here
+                      </span>
+                    )}
+                  </span>
+                  <span className="block" style={{ fontSize: 14, color: C.dim, lineHeight: 1.45, maxWidth: "56ch" }}>
+                    {unlocked ? m.blurb : m.locked}
+                  </span>
                 </span>
-              </span>
-              <Stars n={st} />
-            </button>
+                {/* A word, not a padlock. Greyscale and a glyph are both
+                    invisible to a child who cannot see colour or is on a washed
+                    -out classroom screen; the word is not. */}
+                {unlocked ? (
+                  <Stars n={st} />
+                ) : (
+                  <span className="shrink-0 text-[11px] font-semibold uppercase" style={{ fontFamily: TYPE.code, color: C.dim, letterSpacing: "0.1em" }}>
+                    Locked
+                  </span>
+                )}
+              </button>
+            </li>
           );
         })}
-      </div>
+      </ul>
+      <p role="status" aria-live="polite" className="sr-only">
+        {said}
+      </p>
+
       <Rule>The Club</Rule>
       {/* The door shows the room behind it: this is the only thing on the map
           painted in the floor's colours, so arriving at the booth is not a
-          surprise. */}
+          surprise. Amp is on it because he is genuinely in there — he is the
+          crowd meter on the booth's rail, not a promise of a screen to come. */}
       <button
-        onClick={() => clubOpen && onClub()}
-        disabled={!clubOpen}
-        className="p-4 text-left"
+        onClick={() => (clubOpen ? onClub() : say("The Club is locked. Three stars with Octave to get past the bouncer."))}
+        aria-disabled={!clubOpen || undefined}
+        className="flex items-center gap-3 p-4 text-left"
         style={{
           background: clubOpen ? CLUB.void : "#17142F",
           border: `1px solid ${clubOpen ? CLUB.ink : C.line}`,
           borderRadius: 4,
-          opacity: clubOpen ? 1 : 0.5,
         }}
       >
-        <div className="text-lg font-semibold" style={{ color: clubOpen ? CLUB.ink : C.dim, letterSpacing: "0.006em" }}>
-          Enter The Club
-        </div>
-        <div className="mt-0.5 text-xs" style={{ color: clubOpen ? CLUB.dim : C.dim }}>
-          {clubOpen
-            ? openTracks < TRACKS.length
-              ? `${openTracks} of ${TRACKS.length} records open \u00b7 finish Studio levels to open more`
-              : `All ${TRACKS.length} records open \u00b7 ${golds} gold${golds === 1 ? "" : "s"}`
-            : "Finish Level 2 (Loop Magic) to get past the bouncer"}
-        </div>
+        <img
+          src={AMP.art}
+          alt=""
+          width={52}
+          height={52}
+          style={{
+            width: 52,
+            height: 52,
+            flexShrink: 0,
+            borderRadius: 6,
+            objectFit: "cover",
+            border: `1px solid ${clubOpen ? CLUB.ink : C.line}`,
+            filter: clubOpen ? "none" : "grayscale(0.9)",
+          }}
+        />
+        <span className="min-w-0 flex-1">
+          <span className="block text-lg font-semibold" style={{ color: clubOpen ? CLUB.ink : C.dim, letterSpacing: "0.006em" }}>
+            Enter The Club
+          </span>
+          <span className="mt-0.5 block text-xs" style={{ color: clubOpen ? CLUB.dim : C.dim }}>
+            {clubOpen
+              ? openTracks < TRACKS.length
+                ? `${openTracks} of ${TRACKS.length} records open · ${toNextRecord} more Studio level${toNextRecord === 1 ? "" : "s"} to open the next one`
+                : `All ${TRACKS.length} records open · ${golds} gold${golds === 1 ? "" : "s"}`
+              : "Three stars with Octave to get past the bouncer"}
+          </span>
+        </span>
       </button>
       <div className="text-xs" style={{ color: C.dim, lineHeight: 1.5, maxWidth: "62ch" }}>
         Everything here is real <span style={{ color: C.aqua, fontFamily: TYPE.code }}>Sonic Pi</span> — real synth names, real sample names, real live

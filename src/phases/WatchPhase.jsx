@@ -5,7 +5,7 @@ import { CodeView } from "../ui/CodeLine.jsx";
 import { NoteHighway } from "../ui/NoteHighway.jsx";
 import { BigButton, Mentor } from "../ui/controls.jsx";
 
-export function WatchPhase({ level, playInfo, playTag, elapsed, playLines, playMulti, stopAll, completePhase }) {
+export function WatchPhase({ mentor, level, playInfo, playTag, elapsed, playLines, playMulti, stopAll, completePhase }) {
   const [done, setDone] = useState(false);
   const w = level.watch;
   const activeLine = useActiveLine(playInfo, elapsed);
@@ -13,7 +13,7 @@ export function WatchPhase({ level, playInfo, playTag, elapsed, playLines, playM
   return (
     <div className={PHASE["gap-3"].grid}>
       <div className={PHASE["gap-3"].watch}>
-      <Mentor text={done ? w.after : w.mentor} />
+      <Mentor who={mentor && mentor.name} text={done ? w.after : w.mentor} />
       <NoteHighway playInfo={playInfo} elapsed={elapsed} />
       </div>
       <div className={PHASE["gap-3"].edit}>
@@ -45,7 +45,7 @@ export function WatchPhase({ level, playInfo, playTag, elapsed, playLines, playM
               : playLines(w.lines, "demo", () => setDone(true))
           }
         >
-          {playInfo ? "Stop" : "Play DJ Loop's code"}
+          {playInfo ? "Stop" : `Play ${mentor ? mentor.name : "DJ Loop"}'s code`}
         </BigButton>
         <BigButton disabled={!done} why="Have a listen first" onClick={() => completePhase(0)}>
           Got it! Next

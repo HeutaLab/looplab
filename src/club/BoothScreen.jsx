@@ -330,7 +330,7 @@ export function BoothScreen({
         <h1 className="booth-who">
           {playerName} &middot; <b>{track.title}</b> &middot; {track.bpm} BPM
         </h1>
-        <span className="booth-stars" aria-label={`${starsEarned} of 3 stars`}>
+        <span role="img" className="booth-stars" aria-label={`${starsEarned} of 3 stars`}>
           {[0, 1, 2].map((i) => (
             <svg key={i} width="15" height="15" viewBox="0 0 20 20" aria-hidden="true">
               <path
