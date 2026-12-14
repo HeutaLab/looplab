@@ -136,7 +136,7 @@ export default function LoopLab() {
       </div>
 
       {askHeadphones && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-5" style={{ background: "rgba(10,8,25,0.9)" }}>
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-5" style={{ background: "rgba(10,12,13,0.9)" }}>
           <div className="w-full max-w-sm rounded-3xl p-5 text-center" style={{ background: C.panel, border: `2px solid ${C.aqua}` }}>
             <div className="text-4xl">🎧</div>
             <div className="mt-1 text-xl font-bold">Headphones on?</div>

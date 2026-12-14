@@ -24,7 +24,7 @@ export function CelebrateOverlay({ level, mentor, hasNext, onMap, onNext, onStay
   return (
     <div
       className="fixed inset-0 z-50 flex items-center justify-center p-5"
-      style={{ background: "rgba(10,8,25,0.9)" }}
+      style={{ background: "rgba(10,12,13,0.9)" }}
       role="dialog"
       aria-modal="true"
       aria-label="Level complete"

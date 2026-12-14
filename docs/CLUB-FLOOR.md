@@ -126,15 +126,15 @@ Bundled, no CDN. `TYPE.ui` / `TYPE.code` in `theme.js`.
 
 | Role | Face |
 |---|---|
-| UI | **Fredoka** 400–700 |
+| UI | **Atkinson Hyperlegible Next** 400–800 |
 | Code, notes | **JetBrains Mono** 500/700 |
 
 Scale at the 880-wide reference: 8–11px note text, 13–14px UI, 14px/1.55 script,
 17–22px combo, 18px TYPE IT characters. Scale proportionally at real viewport.
 
-Atkinson Hyperlegible is still bundled and unused. It was chosen because a child
-must tell `play 45` from `play 46` across a room; if Fredoka's rounder
-letterforms cost that in a classroom, the swap back is one line in `TYPE`.
+The UI face was Fredoka until the Studio Edition in December 2026. Atkinson
+replaced it in the Studio and the booth because a child must tell `play 45` from
+`play 46` across a room.
 
 Minimum touch target 44px, everywhere.
 

@@ -9,7 +9,7 @@ export function NoteHighway({ playInfo, elapsed, height = 200, idleText = "Press
   return (
     <div
       className="relative w-full overflow-hidden rounded-[4px]"
-      style={{ height: H, background: "linear-gradient(180deg,#171335 0%,#100D28 100%)", border: `1px solid ${C.line}` }}
+      style={{ height: H, background: "linear-gradient(180deg,#22272b 0%,#101416 100%)", border: `1px solid ${C.line}` }}
     >
       {LANES.map((c, i) => (
         <div
@@ -62,7 +62,7 @@ export function NoteHighway({ playInfo, elapsed, height = 200, idleText = "Press
                   height: 28,
                   borderRadius: isDrum ? 8 : 999,
                   background: color,
-                  color: "#1A1735",
+                  color: C.bg,
                   fontSize: 10,
                   boxShadow: `0 0 10px ${color}66`,
                 }}

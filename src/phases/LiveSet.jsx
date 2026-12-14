@@ -240,7 +240,7 @@ export function LiveSet({ track, startLines, ensureAudio, trigger, unlockMedia, 
             className="rounded-[4px] px-2 py-1.5 text-xs font-bold"
             style={{
               background: sel === i ? C.yellow : C.panel2,
-              color: sel === i ? "#1A1030" : e.muted[i] ? C.dim : C.ink,
+              color: sel === i ? C.bg : e.muted[i] ? C.dim : C.ink,
               border: `2px solid ${e.glitch && e.glitch.loop === i ? C.red : sel === i ? C.yellow : C.line}`,
             }}
           >

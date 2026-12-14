@@ -5,7 +5,7 @@ import { BigButton } from "./controls.jsx";
 export function CopyCodeModal({ text, onClose }) {
   const [copied, setCopied] = useState(null); // null | "yes" | "manual"
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4" style={{ background: "rgba(10,8,25,0.9)" }}>
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4" style={{ background: "rgba(10,12,13,0.9)" }}>
       <div className="w-full max-w-sm rounded-3xl p-4" style={{ background: C.panel, border: `2px solid ${C.aqua}` }}>
         <h2 className="text-lg font-semibold">Your real Sonic Pi code</h2>
         <div className="mt-1 text-xs font-semibold" style={{ color: C.dim }}>

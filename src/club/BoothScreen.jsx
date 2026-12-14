@@ -20,9 +20,9 @@ const PHASES = [
 const REPS = 4; /* bars per scheduled pass; the loop re-arms itself at the end */
 
 function useSolo() {
-  const [solo, setSolo] = useState(() => window.matchMedia("(max-width: 699px)").matches);
+  const [solo, setSolo] = useState(() => window.matchMedia("(max-width: 767px)").matches);
   useEffect(() => {
-    const mq = window.matchMedia("(max-width: 699px)");
+    const mq = window.matchMedia("(max-width: 767px)");
     const on = () => setSolo(mq.matches);
     mq.addEventListener("change", on);
     return () => mq.removeEventListener("change", on);
@@ -238,7 +238,7 @@ export function BoothScreen({
       const row = el.querySelector(".booth-ln");
       if (!row || !code) return;
       /* On a phone the loop runs its full length and the page scrolls instead
-         — booth.css turns the body's overflow off below 700px. A fixed height
+         — booth.css turns the body's overflow off below 768px. A fixed height
          there does not clip, it spills: the tail of a long loop draws straight
          over the `end`. Let the content set the height when nothing scrolls. */
       if (getComputedStyle(el).overflowY === "visible") {

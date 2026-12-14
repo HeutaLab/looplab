@@ -189,7 +189,7 @@ export function Chip({ onClick, active, children, small, disabled }) {
         borderRadius: 999,
         fontSize: small ? 13 : 14,
         background: active ? C.yellow : "transparent",
-        color: active ? "#1A1030" : C.ink,
+        color: active ? C.bg : C.ink,
         border: `1px solid ${active ? C.yellow : C.line}`,
         opacity: disabled ? 0.35 : 1,
         cursor: disabled ? "default" : "pointer",

@@ -31,8 +31,8 @@
   padding-bottom: 48px;
 }
 
-/* Not the booth's title: that one is set in Fredoka, which stops at 700, and a
-   browser asked for 750 smears the letters to fake it. */
+/* Not the booth's title: it shares one line with the player's name and the
+   tempo, and keeps its own quieter weight. */
 #root h1:not(.booth-who),
 #root h2,
 #root h3 {

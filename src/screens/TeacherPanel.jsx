@@ -13,7 +13,7 @@ export function TeacherPanel({ pin, onPin, onUnlockAll, onResetPlayer, onPlayers
   const [didReset, setDidReset] = useState(false);
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4" style={{ background: "rgba(10,8,25,0.92)" }}>
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4" style={{ background: "rgba(10,12,13,0.92)" }}>
       <div className="w-full max-w-sm rounded-3xl p-4" style={{ background: C.panel, border: `2px solid ${C.violet}` }}>
         {!inside ? (
           <>
