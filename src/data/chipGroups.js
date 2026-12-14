@@ -13,13 +13,13 @@ export const CHIP_GROUPS = {
   },
   synth: {
     label: "Sounds",
-    items: ["tb303", "saw", "prophet", "pretty_bell"].map((s) => ({ label: "use_synth :" + s, make: () => SY(s) })),
+    items: ["tb303", "saw", "prophet", "pretty_bell", "piano"].map((s) => ({ label: "use_synth :" + s, make: () => SY(s) })),
   },
   bpm: { label: "Tempo", items: [126, 130, 134].map((b) => ({ label: "use_bpm " + b, make: () => ({ t: "bpm", v: b }) })) },
   chooseNote: {
     label: "Random notes",
     items: [
-      { label: "choose([60,64,67,72])", make: () => ({ t: "playChoose", v: [60, 64, 67, 72] }) },
+      { label: "choose([57,60,62,64,67])", make: () => ({ t: "playChoose", v: [57, 60, 62, 64, 67] }) },
       { label: "choose([33,38,40])", make: () => ({ t: "playChoose", v: [33, 38, 40] }) },
     ],
   },

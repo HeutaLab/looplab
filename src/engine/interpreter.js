@@ -76,14 +76,26 @@ export function compile(lines, bpm = 60) {
   }
   run(0, lines.length);
   events.sort((a, b) => a.time - b.time);
+  /* Two different lengths, and they are not interchangeable.
+
+     `span` is the music: what the sleeps add up to, which is where the bar
+     ends and where the next time round begins.
+
+     `total` is how long to keep a one-shot preview alive — span, or the last
+     note plus a breath, whichever is longer — so a phrase ending on a note
+     with no sleep after it is not cut off mid-ring. */
   const total = Math.max(time, events.length ? events[events.length - 1].time + 0.4 : 0);
-  return { events, total };
+  return { events, total, span: time };
 }
 
 /* Runs several loops at once, each repeating on its own length — like
    real live_loops. Recompiled every cycle so `choose`/`rrand` stay random. */
 export function compileLoops(loopsLines, bpm = 60, reps = 2) {
-  const base = loopsLines.map((ls) => compile(ls, bpm).total);
+  /* Loop on the bar, not on the preview length. This used the same `total` a
+     one-shot uses, so the 0.4s tail meant for the last note became part of
+     the loop — at 126 BPM that is most of a beat, inserted as a gap on every
+     pass, and the parts drifted out of time with each other. */
+  const base = loopsLines.map((ls) => compile(ls, bpm).span);
   const cycle = Math.max(0.5, ...base);
   const dur = cycle * reps;
   const events = [];
@@ -92,11 +104,11 @@ export function compileLoops(loopsLines, bpm = 60, reps = 2) {
     let guard = 0;
     while (t < dur - 0.001 && guard++ < 40) {
       const c = compile(ls, bpm);
-      if (!c.events.length || c.total <= 0.01) break;
+      if (!c.events.length || c.span <= 0.01) break;
       c.events.forEach((ev, k) => {
         if (t + ev.time < dur + 0.001) events.push({ ...ev, time: t + ev.time, loopIdx: li, id: `${li}-${guard}-${k}` });
       });
-      t += c.total;
+      t += c.span;
     }
   });
   events.sort((a, b) => a.time - b.time);

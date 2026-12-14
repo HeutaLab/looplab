@@ -9,20 +9,23 @@ import { TRACKS } from "../src/data/tracks.js";
 let fail = 0;
 const check = (n, c, d = "") => { if (!c) { fail++; console.log(`FAIL  ${n}${d ? "  — " + d : ""}`); } };
 const when = new Date("2026-03-12T10:00:00Z");
+/* Derived, not restated: a bigger crate should not need a test edit. */
+const finished = (lv, tr) =>
+  new RegExp(`Finished:\\*\\* ${lv} of ${LEVELS.length} studio levels \u00b7 ${tr} of ${TRACKS.length} club tracks`);
 
 // ---------- a student who has barely started ----------
 const empty = buildReport({ name: "", stars: [0, 0, 0, 0, 0, 0], records: {}, when });
 check("empty report still names the student slot", /no name given/.test(empty));
-check("empty report claims nothing finished", /Finished:\*\* 0 of 6 studio levels · 0 of 6 club tracks/.test(empty), empty.match(/Finished.*/)?.[0]);
+check("empty report claims nothing finished", finished(0, 0).test(empty), empty.match(/Finished.*/)?.[0]);
 check("empty report ticks nothing", !/- \[x\]/.test(empty), (empty.match(/- \[x\].*/g) || []).join(" | "));
 check("empty report shows every level as not started", (empty.match(/not started/g) || []).length === LEVELS.length);
 check("empty report does not claim typing", !/Typed real Sonic Pi/.test(empty));
 
 // ---------- a student partway through ----------
-const mid = buildReport({ name: "Sam", stars: [3, 3, 2, 0, 0, 0], records: { warehouse: "gold" }, when });
+const mid = buildReport({ name: "Sam", stars: [3, 3, 2, 0, 0, 0], records: { [TRACKS[0].id]: "gold" }, when });
 check("name appears", /# LoopLab — Sam/.test(mid));
 check("date is human, not an ISO stamp", /12 March 2026/.test(mid), mid.match(/\*\*Date:.*/)?.[0]);
-check("counts only started levels", /Finished:\*\* 3 of 6 studio levels · 1 of 6 club tracks/.test(mid), mid.match(/Finished.*/)?.[0]);
+check("counts only started levels", finished(3, 1).test(mid), mid.match(/Finished.*/)?.[0]);
 check("ticks exactly the levels reached", (mid.match(/- \[x\]/g) || []).length === 5, `${(mid.match(/- \[x\]/g) || []).length} ticks`);
 check("debugging tick follows a club record", /- \[x\] I can find a bug in code by listening/.test(mid));
 check("performing tick follows a silver or gold", /- \[x\] I can keep a live set going/.test(mid));

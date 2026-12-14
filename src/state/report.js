@@ -28,7 +28,11 @@ export function buildReport({ name, stars, records, when }) {
     return `| ${t.title} | ${r ? r : "not yet"} | ${MODE_WORD[t.codeMode || "chips"]} |`;
   }).join("\n");
   const can = CAN_DO.map((c) => `- [${(stars[c.level] || 0) > 0 ? "x" : " "}] ${c.text}`).join("\n");
+  /* Two counts, because the crate changes. What a child can do is proved by
+     any record they ever finished, even one that has left the shelf; "of 8"
+     only counts the ones still on it. */
   const debugged = Object.keys(records).length;
+  const onShelf = TRACKS.filter((t) => records[t.id]).length;
   const canDebug = `- [${debugged > 0 ? "x" : " "}] I can find a bug in code by listening to it`;
   const canPerform = `- [${Object.values(records).some((r) => r === "gold" || r === "silver") ? "x" : " "}] I can keep a live set going and answer the crowd`;
 
@@ -37,7 +41,7 @@ export function buildReport({ name, stars, records, when }) {
 
   return `# LoopLab — ${who}
 **Date:** ${date}
-**Finished:** ${levelsDone} of ${LEVELS.length} studio levels · ${debugged} of ${TRACKS.length} club tracks
+**Finished:** ${levelsDone} of ${LEVELS.length} studio levels · ${onShelf} of ${TRACKS.length} club tracks
 ${typedDone > 0 ? "**Typed real Sonic Pi:** yes — completed " + typedDone + " level(s) by typing the code\n" : ""}
 ## Studio
 

@@ -4,6 +4,11 @@ import { pick } from "../engine/interpreter.js";
 import { C, CLUB, TYPE } from "../theme.js";
 import { Mentor } from "../ui/controls.jsx";
 
+/* Spelled out, because the mentor talks to a ten-year-old — and derived,
+   because the crate has already changed size once. */
+const WORDS = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"];
+const CRATE_SIZE = WORDS[TRACKS.length] || String(TRACKS.length);
+
 export function ClubScreen({ records, stars, onPick, back }) {
   const done = levelsDone(stars);
   const medal = { bronze: "#c98a5b", silver: "#c9c3d4", gold: CLUB.ink };
@@ -20,7 +25,9 @@ export function ClubScreen({ records, stars, onPick, back }) {
           <h1 className="text-lg font-semibold">Pick a record</h1>
         </div>
       </div>
-      <Mentor text="Here's the crate: six dance-floor tracks written in real live loops. Each one came back from the studio with bugs. Find them by ear, fix them, then play the track live." />
+      <Mentor
+        text={`Here's the crate: ${CRATE_SIZE} dance-floor tracks written in real live loops. Each one came back from the studio with bugs. Find them by ear, fix them, then play the track live.`}
+      />
       {/* The crate, in the floor's own colours: black sleeves, amber for the
           one you can play. It used to be six navy cards with an emoji in a
           circle, which is the same card every app on a school iPad uses. */}

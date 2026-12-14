@@ -57,7 +57,11 @@ for (const lv of LEVELS) {
     else console.log(`  same shape  ${lv.id.padEnd(12)} total=${newC.total.toFixed(3)} events=${newC.events.length} (random content, compared by shape)`);
     continue;
   }
-  const a = JSON.stringify(oldC), b = JSON.stringify(newC);
+  /* Compare what this test is about — the events and the preview length —
+     rather than object identity. compileOld has no `span`, so a new output
+     field would otherwise read as a regression in every level at once. */
+  const shape = (c) => JSON.stringify({ events: c.events, total: c.total });
+  const a = shape(oldC), b = shape(newC);
   if (a !== b) { diffs++; console.log(`  DIFF ${lv.id}\n   old ${a.slice(0,180)}\n   new ${b.slice(0,180)}`); }
   else console.log(`  identical   ${lv.id.padEnd(12)} total=${newC.total.toFixed(3)} events=${newC.events.length}`);
   // and the cap must be a no-op on a correct answer

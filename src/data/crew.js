@@ -62,7 +62,7 @@ export const CREW = [
     art: cadenceArt,
     name: "Cadence",
     token: "live_loop",
-    blurb: "Take your time: drums and bass, four beats each.",
+    blurb: "Take your time: drums and bass, side by side.",
     locked: "Three stars with Synth-ia and we'll run two loops.",
     alt: "a capybara in a hoodie at a keyboard, wearing headphones",
   },

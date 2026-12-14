@@ -96,6 +96,13 @@ for (let i = 0; i < 7; i++) {
 check("single-character typos are caught", slipped === 0, `${slipped} of ${mutations} slipped through`);
 console.log(`  ${mutations} single-character typos, ${mutations - slipped} caught`);
 
+/* The crate can outgrow the code silently, so check the arithmetic itself:
+   at 35 bits there is no room to lose, and going over truncates the version
+   field rather than raising anything. */
+check("the crate still fits inside the code body",
+      4 + 6 * 2 + TRACKS.length * 2 + 3 <= 35,
+      `${4 + 6 * 2 + TRACKS.length * 2 + 3} bits of payload into a 35-bit body`);
+
 // a code from a future version must be refused, not misread
 {
   const forge = (version) => {
@@ -103,7 +110,7 @@ console.log(`  ${mutations} single-character typos, ${mutations - slipped} caugh
     bits = (bits << 4n) | BigInt(version & 0xf);
     for (let i = 0; i < 6; i++) bits = (bits << 2n) | 3n;          // full stars
     for (let i = 0; i < TRACKS.length; i++) bits = (bits << 2n) | 3n; // all gold
-    bits = (bits << 4n) | 0n;
+    bits = (bits << 3n) | 0n;
     let body = "";
     for (let i = 6; i >= 0; i--) body += B32[Number((bits >> BigInt(i * 5)) & 31n)];
     let sum = 0;
@@ -117,12 +124,13 @@ console.log(`  ${mutations} single-character typos, ${mutations - slipped} caugh
 
 // ---------- 5. restoring can only ever give more ----------
 g("merge upward");
-const cur = { stars: [3, 1, 0, 0, 0, 0], records: { warehouse: "gold" } };
-const home = { stars: [1, 3, 2, 0, 0, 0], records: { warehouse: "bronze", acid: "silver" } };
+const [first, second] = TRACKS.map((t) => t.id);
+const cur = { stars: [3, 1, 0, 0, 0, 0], records: { [first]: "gold" } };
+const home = { stars: [1, 3, 2, 0, 0, 0], records: { [first]: "bronze", [second]: "silver" } };
 const m = mergeProgress(cur, home);
 check("takes the higher star per level", JSON.stringify(m.stars) === JSON.stringify([3, 3, 2, 0, 0, 0]), JSON.stringify(m.stars));
-check("never downgrades a record", m.records.warehouse === "gold", m.records.warehouse);
-check("adds records it did not have", m.records.acid === "silver");
+check("never downgrades a record", m.records[first] === "gold", m.records[first]);
+check("adds records it did not have", m.records[second] === "silver");
 const empty = mergeProgress(cur, { stars: [0, 0, 0, 0, 0, 0], records: {} });
 check("an empty code takes nothing away", JSON.stringify(empty) === JSON.stringify(cur), JSON.stringify(empty));
 

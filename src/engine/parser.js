@@ -1,7 +1,7 @@
 import { indents, lineText } from "./sonicpi.js";
 import { DRUMS } from "../theme.js";
 
-export const SYNTH_NAMES = ["tb303", "saw", "square", "prophet", "pretty_bell", "beep"];
+export const SYNTH_NAMES = ["tb303", "saw", "square", "prophet", "pretty_bell", "piano", "beep"];
 
 export const COMMANDS = ["play", "sleep", "sample", "use_synth", "use_bpm", "end"];
 
@@ -20,6 +20,7 @@ export const DRUM_WORDS = {
 export const SYNTH_WORDS = {
   bass: "tb303", acid: "tb303", lead: "saw", buzz: "saw", game: "square",
   chip: "square", bell: "pretty_bell", bells: "pretty_bell", pad: "prophet", chord: "prophet",
+  keys: "piano", keyboard: "piano", stab: "piano",
 };
 
 /* A known word wins over a spelling guess, then edit distance covers typos. */
@@ -171,7 +172,7 @@ export function parseLine(raw) {
     const nm = rest.slice(1);
     if (!SYNTH_NAMES.includes(nm)) {
       const near = suggest(nm, SYNTH_WORDS, SYNTH_NAMES);
-      return no(near ? `I don't know \`:${nm}\` — did you mean \`:${near}\`?` : `I don't know \`:${nm}\`. Try :tb303, :saw, :square, :prophet or :pretty_bell`);
+      return no(near ? `I don't know \`:${nm}\` — did you mean \`:${near}\`?` : `I don't know \`:${nm}\`. Try :tb303, :saw, :square, :prophet, :pretty_bell or :piano`);
     }
     return ok({ t: "synth", v: nm });
   }

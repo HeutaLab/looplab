@@ -8,19 +8,19 @@ export const LEVELS = [
     emoji: "🎵",
     blurb: "Notes are just numbers!",
     watch: {
-      mentor: "In music code, every note is a number — 60 is middle C, bigger numbers sound higher. `sleep` waits between notes. Watch me climb a happy chord!",
-      lines: [P(60), S(0.5), P(64), S(0.5), P(67), S(0.5), P(72)],
-      after: "See how each line became a flying note, and sleep made the gaps? That's the whole secret!",
+      mentor: "In music code, every note is a number — 60 is middle C, and bigger numbers sound higher. `sleep` is the gap between them. Watch this riser climb.",
+      lines: [P(57), S(0.5), P(60), S(0.5), P(64), S(0.5), P(67), S(0.5), P(72)],
+      after: "Five lines, five notes, and the sleeps made the gaps. That is the whole secret — and that climb is how a lot of records start.",
     },
     together: {
- mentor: "This song is Twinkle Twinkle — but two pieces fell out! Tap the chips to fix it, and check with your ears.",
-      lines: [P(60), S(0.5), P(60), S(0.5), { t: "play", blank: "67" }, S(0.5), P(67), { t: "sleep", blank: "0.5" }, P(69), S(0.5), P(69), S(0.5), P(67)],
+ mentor: "Here is a hook for the dance floor — but two pieces fell out! Tap the chips to fix it, and check with your ears.",
+      lines: [P(72), S(0.5), P(69), S(0.5), { t: "play", blank: "67" }, S(0.5), P(64), { t: "sleep", blank: "0.5" }, P(67), S(0.5), P(69)],
       chips: ["67", "0.5", "44", "2"],
  hint: "Hmm, not quite the goal track — tap Hear the goal, then try different chips!",
     },
     yourTurn: {
  mentor: "Your turn! Build your very own melody. Any notes you like — there are no wrong answers, only goals to unlock.",
-      palette: { notes: [48, 52, 55, 60, 64, 67, 72], sleeps: [0.25, 0.5, 1], drums: null, loop: false, synth: false },
+      palette: { notes: [48, 52, 55, 57, 60, 62, 64, 67, 69, 72], sleeps: [0.25, 0.5, 1], drums: null, loop: false, synth: false },
       goals: [
         { label: "Use play at least 4 times", test: (s) => s.plays >= 4 },
         { label: "Use sleep at least 3 times", test: (s) => s.sleeps >= 3 },
@@ -34,19 +34,19 @@ export const LEVELS = [
     emoji: "🔁",
     blurb: "Repeat with 3.times do",
     watch: {
-      mentor: "Why write the same line again and again? A loop repeats code for you. These 4 little lines make SIX notes — watch!",
-      lines: [LOOP(3), P(72), S(0.25), P(69), S(0.5), END()],
+      mentor: "Why write the same line again and again? A loop repeats code for you. These six little lines make NINE notes — watch!",
+      lines: [LOOP(3), P(69), S(0.25), P(72), S(0.25), P(67), S(0.5), END()],
       after: "The loop ran everything between `do` and `end` three times. Loops = more music, less typing!",
     },
     together: {
       mentor: "Let's finish this bouncy loop together. How many times should it repeat, and which note is missing?",
-      lines: [{ t: "loop", blank: "4" }, P(62), S(0.25), { t: "play", blank: "69" }, S(0.25), END()],
-      chips: ["4", "69", "99", "0.25"],
+      lines: [{ t: "loop", blank: "4" }, P(62), S(0.25), { t: "play", blank: "69" }, S(0.25), P(64), S(0.5), END()],
+      chips: ["4", "69", "99", "72"],
  hint: "Almost! Listen to the goal — count the repeats, and hunt for the right note.",
     },
     yourTurn: {
  mentor: "Build a pattern, then flip on Repeat to loop it. Tiny code, big music!",
-      palette: { notes: [48, 52, 55, 60, 64, 67, 72], sleeps: [0.25, 0.5, 1], drums: null, loop: true, synth: false },
+      palette: { notes: [48, 52, 55, 57, 60, 62, 64, 67, 69, 72], sleeps: [0.25, 0.5, 1], drums: null, loop: true, synth: false },
       goals: [
         { label: "Turn on Repeat (that's a loop!)", test: (s) => s.loopCount >= 2 },
         { label: "Use play at least 2 times", test: (s) => s.plays >= 2 },
@@ -61,21 +61,21 @@ export const LEVELS = [
     blurb: "sample plays drum sounds",
     watch: {
       mentor: "`sample` plays drum sounds — with their REAL Sonic Pi names! :bd_haus is the famous house kick (boom), :sn_dolf cracks, :drum_cymbal_closed goes tss. Feel this beat!",
-      lines: [LOOP(2), D("bd_haus"), S(0.25), D("drum_cymbal_closed"), S(0.25), D("sn_dolf"), S(0.25), D("drum_cymbal_closed"), S(0.25), END()],
-      after: "Kick, hat, snare, hat — that pattern is in thousands of songs. Now you know its code!",
+      lines: [LOOP(2), D("bd_haus"), S(0.5), D("drum_cymbal_closed"), S(0.5), D("bd_haus"), S(0.5), D("drum_cymbal_closed"), S(0.5), END()],
+      after: "Kick on every beat, hat in every gap. That is four-on-the-floor, and it is under nearly every record in the Club.",
     },
     together: {
- mentor: "Two drums escaped from this beat! Where do the hat and the snare go? Trust your ears.",
+ mentor: "Swap one kick for a clap and the same four slots become a different feel. Two drums escaped — where do the hat and the snare go? Trust your ears.",
       lines: [
         LOOP(2),
         D("bd_haus"),
-        S(0.25),
+        S(0.5),
         { t: "sample", blank: "drum_cymbal_closed" },
-        S(0.25),
+        S(0.5),
         { t: "sample", blank: "sn_dolf" },
-        S(0.25),
+        S(0.5),
         D("drum_cymbal_closed"),
-        S(0.25),
+        S(0.5),
         END(),
       ],
       chips: ["drum_cymbal_closed", "sn_dolf", "bd_haus", "1"],
@@ -97,19 +97,19 @@ export const LEVELS = [
     emoji: "⭐",
     blurb: "use_synth + everything!",
     watch: {
-      mentor: "Final power: `use_synth` changes the instrument! :saw is buzzy, :square is game-y, :pretty_bell is dreamy. Here's melody AND drums together:",
-      lines: [SY("saw"), LOOP(3), D("bd_haus"), P(48), S(0.5), D("sn_dolf"), P(55), S(0.5), END()],
-      after: "Notes with no sleep between them play at the SAME time — that's how the drum and note hit together!",
+      mentor: "Final power: `use_synth` changes the instrument! :saw is buzzy, :square is game-y, :prophet is wide and warm. Here is a kick, a bass note and a chord in one bar:",
+      lines: [SY("prophet"), LOOP(3), D("bd_haus"), P(45), S(0.5), P(60), P(64), P(67), S(0.5), END()],
+      after: "Notes with no sleep between them play at the SAME time — that is how the kick and the bass hit as one, and how three notes become a chord.",
     },
     together: {
-      mentor: "Last team-up! Pick the buzzy saw sound and find the missing note to finish this jam.",
-      lines: [{ t: "synth", blank: "saw" }, LOOP(2), D("bd_haus"), P(48), S(0.5), D("sn_dolf"), { t: "play", blank: "55" }, S(0.5), END()],
-      chips: ["saw", "square", "55", "72"],
-      hint: "So close! The goal uses the buzzy sound — and the second note is a little higher than 48.",
+      mentor: "Last team-up! Pick the wide warm sound, then find the note that finishes the chord.",
+      lines: [{ t: "synth", blank: "prophet" }, LOOP(2), D("bd_haus"), P(45), S(0.5), P(60), P(64), { t: "play", blank: "67" }, S(0.5), END()],
+      chips: ["prophet", "square", "67", "72"],
+      hint: "So close! The goal uses the wide warm sound — and the last chord note is a little higher than 64.",
     },
     yourTurn: {
  mentor: "This is it — your graduation jam! Pick a sound, drop a beat, write a melody, loop it all. Make it YOURS.",
-      palette: { notes: [48, 52, 55, 60, 64, 67, 72], sleeps: [0.25, 0.5, 1], drums: DRUMS, loop: true, synth: true },
+      palette: { notes: [48, 52, 55, 57, 60, 62, 64, 67, 69, 72], sleeps: [0.25, 0.5, 1], drums: DRUMS, loop: true, synth: true },
       goals: [
         { label: "Choose a sound with use_synth", test: (s) => s.synth !== "beep" },
         { label: "Use at least 1 drum sample", test: (s) => s.drumLines >= 1 },
@@ -126,19 +126,19 @@ export const LEVELS = [
     watch: {
       mentor: "Real tracks have parts playing AT THE SAME TIME. A `live_loop` runs forever on its own — and you can have several. Here are drums and bass, locked together:",
       loops: [
-        { name: "drums", lines: seq(null, [["bd_haus", 0.5], ["drum_cymbal_closed", 0.5], ["bd_haus", 0.5], ["drum_cymbal_closed", 0.5], ["bd_haus", 0.5], ["drum_cymbal_closed", 0.5], ["sn_dolf", 0.5], ["drum_cymbal_closed", 0.5]]) },
-        { name: "bass", lines: seq("tb303", [[33, 1], [40, 1], [38, 1], [33, 1]]) },
+        { name: "drums", lines: seq(null, [["bd_haus", 0.5], ["drum_cymbal_closed", 0.5]]) },
+        { name: "bass", lines: seq("piano", [[null, 0.5], [33, 1], [33, 1], [36, 1], [40, 0.5]]) },
       ],
       bpm: 126,
-      after: "Two loops, each 4 beats long, running side by side and staying in time. Stack a few of these and you have a whole track!",
+      after: "Two loops of different lengths — one beat and four — side by side and still in time. And the bass never lands on a kick, it sits in the gaps. That is the groove under Basement 707 in the Club.",
     },
     together: {
       mentor: "My drum loop is already rolling. You fill in the bass loop so it locks in with mine — listen to how they fit together!",
-      overLoop: seq(null, [["bd_haus", 0.5], ["drum_cymbal_closed", 0.5], ["bd_haus", 0.5], ["drum_cymbal_closed", 0.5], ["bd_haus", 0.5], ["drum_cymbal_closed", 0.5], ["sn_dolf", 0.5], ["drum_cymbal_closed", 0.5]]),
+      overLoop: seq(null, [["bd_haus", 0.5], ["drum_cymbal_closed", 0.5]]),
       bpm: 126,
-      lines: [SY("tb303"), P(33), S(1), { t: "play", blank: "40" }, S(1), P(38), { t: "sleep", blank: "1" }, P(33), S(1)],
-      chips: ["40", "1", "67", "0.25"],
-      hint: "Not locked in yet — hear the goal and count: every note lasts one whole beat.",
+      lines: [SY("piano"), S(0.5), P(33), S(1), { t: "play", blank: "33" }, S(1), P(36), { t: "sleep", blank: "1" }, P(40), S(0.5)],
+      chips: ["33", "1", "67", "0.25"],
+      hint: "Not locked in yet — hear the goal and listen: every bass note falls in a gap between two kicks.",
     },
     build: {
       /* Halfway across the bridge: the editor is real, but a chip still types
@@ -197,25 +197,29 @@ export const LEVELS = [
     watch: {
       mentor: "Last power-up: `use_bpm` sets the speed, and `choose` picks a RANDOM note from a list each time round. Your code starts surprising you!",
       loops: [
-        { name: "generative", lines: [{ t: "bpm", v: 130 }, SY("prophet"), { t: "playChoose", v: [60, 64, 67, 72] }, S(0.5), D("bd_haus"), S(0.5), { t: "playChoose", v: [60, 64, 67, 72] }, S(0.5), D("drum_cymbal_closed"), S(0.5)] },
+        { name: "generative", lines: [{ t: "bpm", v: 130 }, SY("prophet"), { t: "playChoose", v: [57, 60, 62, 64, 67] }, S(0.5), D("bd_haus"), S(0.5), { t: "playChoose", v: [57, 60, 62, 64, 67] }, S(0.5), D("drum_cymbal_closed"), S(0.5)] },
       ],
       bpm: 130,
-      after: "Play it again — different notes, same code! Musicians call that generative music. Your program is composing.",
+      after: "Play it again — different notes, same code. Every note in that list belongs to one scale, which is why any pick sounds right. Pick a good list and randomness cannot go wrong.",
     },
     together: {
       mentor: "Let's set the speed and give `choose` a list of notes to pick from. Which chips belong in the blanks?",
       bpm: 130,
+      /* The whole lesson is that the same code sounds different each time
+         round, which one pass cannot show. compileLoops recompiles per cycle,
+         so `choose` really does re-roll on every repeat. */
+      reps: 3,
       lines: [
         { t: "bpm", blank: "132" },
         SY("prophet"),
-        { t: "playChoose", blank: "60,64,67" },
+        { t: "playChoose", blank: "57,60,62,64,67" },
         S(0.5),
         D("bd_haus"),
         S(0.5),
         { t: "sampleChoose", blank: "sn_dolf,drum_cymbal_closed" },
         S(0.5),
       ],
-      chips: ["132", "60,64,67", "44", "sn_dolf,drum_cymbal_closed"],
+      chips: ["132", "57,60,62,64,67", "44", "sn_dolf,drum_cymbal_closed"],
       hint: "Nearly! One chip sets a dance-floor tempo, one is a list of notes, one is a list of drums.",
     },
     build: {

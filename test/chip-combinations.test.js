@@ -20,7 +20,9 @@ const EXPECTED_MAX_PREVIEW = 10;
 
 function playCompile(tg, lines) {
   const bpm = tg.bpm || 60;
-  return tg.overLoop ? compileLoops([tg.overLoop, lines], bpm, 2) : compile(lines, bpm);
+  if (tg.overLoop) return compileLoops([tg.overLoop, lines], bpm, 2);
+  if (tg.reps) return compileLoops([lines], bpm, tg.reps);
+  return compile(lines, bpm);
 }
 
 // every combination WITH replacement — chips are not consumed in the UI

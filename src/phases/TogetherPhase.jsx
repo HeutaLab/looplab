@@ -11,7 +11,11 @@ export function TogetherPhase({ mentor, level, playInfo, playTag, elapsed, playL
   const tg = level.together;
   const bpm = tg.bpm || 60;
   const play = (lines, tag, onEnd, maxDur = 0) =>
-    tg.overLoop ? playMulti([tg.overLoop, lines], tag, onEnd, bpm, 2, maxDur) : playLines(lines, tag, onEnd, bpm, maxDur);
+    tg.overLoop
+      ? playMulti([tg.overLoop, lines], tag, onEnd, bpm, 2, maxDur)
+      : tg.reps
+        ? playMulti([lines], tag, onEnd, bpm, tg.reps, maxDur)
+        : playLines(lines, tag, onEnd, bpm, maxDur);
   const blanksMeta = useMemo(() => tg.lines.map((L, i) => (L.blank !== undefined ? i : null)).filter((x) => x !== null), [tg]);
   const [fills, setFills] = useState(() => blanksMeta.map(() => null));
   const [msg, setMsg] = useState(null);

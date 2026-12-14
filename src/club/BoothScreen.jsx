@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { applyBugs, optionsFor } from "../data/tracks.js";
+import { applyBugs, CRATE, readRepair, repairChips, savedFills } from "../data/tracks.js";
 import { lineText, lineTokens } from "../engine/sonicpi.js";
 import { ClubHighway, channelInk } from "./ClubHighway.jsx";
 import "./booth.css";
@@ -62,8 +62,7 @@ export function BoothScreen({
   onDone,
   back,
 }) {
-  const saved = (draft && draft.club && draft.club[track.id]) || null;
-  const [fills, setFills] = useState(() => (saved && saved.boothFills) || {});
+  const [fills, setFills] = useState(() => savedFills(draft, track.id));
   const [phase, setPhase] = useState("we");
   const [hint, setHint] = useState("");
   const [typed, setTyped] = useState("");
@@ -96,7 +95,7 @@ export function BoothScreen({
 
   useEffect(() => {
     try {
-      saveDraft("club", track.id, { boothFills: fills });
+      saveDraft("club", track.id, { boothFills: fills, crate: CRATE });
     } catch (e) {}
   }, [fills, track.id]);
 
@@ -166,8 +165,8 @@ export function BoothScreen({
 
   function write(kind, raw) {
     if (!site) return;
-    const v = kind === "sample" ? String(raw).replace(/^:/, "") : parseFloat(raw);
-    if (kind !== "sample" && !Number.isFinite(v)) {
+    const v = readRepair(kind, raw);
+    if (v === null) {
       /* never an error message — the hole simply has not been written yet */
       setHint(site.hint);
       return;
@@ -213,29 +212,16 @@ export function BoothScreen({
   /* one box per character of the answer — short values get boxes, a long
      sample name gets a field, because eighteen boxes is not a scaffold */
   const answerLen = site ? String(site.clean).length : 0;
+  const words = !!site && (site.type === "sample" || site.type === "synth");
 
-  const chips = useMemo(() => {
-    const site = chipSite;
-    if (!site) return [];
-    const loop = track.loops[site.loop];
-    const house = loop.pool
-      ? loop.pool.map((n) => ({ t: "play", v: String(n) }))
-      : optionsFor({ t: "sample" }, null).map((d) => ({ t: "sample", v: d }));
-    const used = loop.lines.filter((l) => l.t === "sleep").map((l) => String(l.v));
-    const wrong = track.bugs
-      .filter((b) => b.loop === site.loop && b.find[0] === "sleep")
-      .map((b) => String(b.v));
-    const sleeps = [...new Set(used.concat(wrong))]
-      .sort((a, b) => a - b)
-      .map((v) => ({ t: "sleep", v }));
-    return [...house, ...sleeps];
-  }, [chipSite, track]);
+  const chips = useMemo(() => repairChips(track, chipSite), [chipSite, track]);
 
   /* ---------- the loop they write ---------- */
 
   const lines = loopLines[focus];
-  const head = lines.filter((L) => L.t === "synth");
-  const body = lines.map((L, i) => ({ L, i })).filter(({ L }) => L.t !== "synth");
+  const numbered = lines.map((L, i) => ({ L, i }));
+  const head = numbered.filter(({ L }) => L.t === "synth");
+  const body = numbered.filter(({ L }) => L.t !== "synth");
 
   /* Give the script a whole number of lines.
 
@@ -251,6 +237,14 @@ export function BoothScreen({
     const snap = () => {
       const row = el.querySelector(".booth-ln");
       if (!row || !code) return;
+      /* On a phone the loop runs its full length and the page scrolls instead
+         — booth.css turns the body's overflow off below 700px. A fixed height
+         there does not clip, it spills: the tail of a long loop draws straight
+         over the `end`. Let the content set the height when nothing scrolls. */
+      if (getComputedStyle(el).overflowY === "visible") {
+        el.style.height = "";
+        return;
+      }
       const lh = row.getBoundingClientRect().height;
       if (!lh) return;
       let taken = 0;
@@ -314,6 +308,19 @@ export function BoothScreen({
       );
     return lineText(L);
   }
+
+  /* Everything a line says about itself: being written, sour, or put right.
+     The instrument sits above the loop, but it can be the fault too, so it
+     wears the same marks as the lines inside. */
+  const marks = (i) => {
+    const key = `${focus}:${i}`;
+    return {
+      "data-hole": key === holeKey ? "true" : undefined,
+      "data-bug": sour.has(key) || fills[key] !== undefined ? "" : undefined,
+      "data-locked": fills[key] !== undefined && !sour.has(key) ? "true" : undefined,
+      "data-hit": hit && hit.key === key ? "true" : undefined,
+    };
+  };
 
   const phaseState = (k) => {
     const done = k === "i" ? phase !== "i" : k === "we" ? solved[0] : complete;
@@ -416,10 +423,10 @@ export function BoothScreen({
 
         <section className="booth-write">
           <pre className="booth-code">
-            {head.map((L, i) => (
-              <div className="booth-ln" key={`h${i}`}>
+            {head.map(({ L, i }) => (
+              <div className="booth-ln" key={`h${i}`} {...marks(i)}>
                 <span className="bar" />
-                <span className="booth-kw">{lineText(L)}</span>
+                <span className="booth-kw">{statement(L, i)}</span>
               </div>
             ))}
             <div className="booth-ln">
@@ -427,25 +434,13 @@ export function BoothScreen({
               <span className="booth-kw">live_loop :{track.loops[focus].name} do</span>
             </div>
             <div className="booth-body" ref={bodyRef}>
-              {body.map(({ L, i }) => {
-                const key = `${focus}:${i}`;
-                const isHole = key === holeKey;
-                return (
-                  <div
-                    className="booth-ln"
-                    key={i}
-                    data-now={nowLine === i ? "true" : undefined}
-                    data-hole={isHole ? "true" : undefined}
-                    data-bug={sour.has(key) || fills[key] !== undefined ? "" : undefined}
-                    data-locked={fills[key] !== undefined && !sour.has(key) ? "true" : undefined}
-                    data-hit={hit && hit.key === key ? "true" : undefined}
-                  >
-                    <span className="bar" />
-                    {"  "}
-                    {statement(L, i)}
-                  </div>
-                );
-              })}
+              {body.map(({ L, i }) => (
+                <div className="booth-ln" key={i} data-now={nowLine === i ? "true" : undefined} {...marks(i)}>
+                  <span className="bar" />
+                  {"  "}
+                  {statement(L, i)}
+                </div>
+              ))}
             </div>
             <div className="booth-ln">
               <span className="bar" />
@@ -472,16 +467,17 @@ export function BoothScreen({
               >
                 <div>
                   <label className="booth-type-label" htmlFor="booth-input">
-                    TYPE IT &mdash; {site.type} ?
+                    TYPE IT &mdash; {site.type === "synth" ? "use_synth" : site.type} ?
                   </label>
                   {answerLen <= 8 ? (
                     <div className="booth-boxes">
                       <input
                         id="booth-input"
                         value={typed}
-                        onChange={(e) => setTyped(e.target.value.slice(0, answerLen))}
+                        /* the boxes count the word, so a typed colon must not use one up */
+                        onChange={(e) => setTyped(e.target.value.replace(/^:/, "").slice(0, answerLen))}
                         disabled={phase === "i"}
-                        inputMode={site.type === "sample" ? "text" : "decimal"}
+                        inputMode={words ? "text" : "decimal"}
                         autoCapitalize="off"
                         autoCorrect="off"
                         spellCheck="false"
@@ -503,7 +499,7 @@ export function BoothScreen({
                       value={typed}
                       onChange={(e) => setTyped(e.target.value)}
                       disabled={phase === "i"}
-                      placeholder={site.type === "sample" ? ":bd_haus" : "0.5"}
+                      placeholder={words ? lineTokens({ t: site.type, v: site.type === "synth" ? "saw" : "bd_haus" })[1][0] : "0.5"}
                       autoCapitalize="off"
                       autoCorrect="off"
                       spellCheck="false"

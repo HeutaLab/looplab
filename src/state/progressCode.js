@@ -31,12 +31,43 @@ export function encodeProgress(stars, records) {
   bits = (bits << 4n) | BigInt(CODE_V & 0xf);
   for (let i = 0; i < 6; i++) bits = (bits << 2n) | BigInt(Math.max(0, Math.min(3, stars[i] || 0)));
   for (const t of TRACKS) bits = (bits << 2n) | BigInt(RECORD_RANK[records[t.id]] || 0);
-  bits = (bits << 4n) | 0n; // reserved for whatever comes next
+  /* The body is 7 base32 characters — 35 bits, and the budget is now exact:
+     version(4) + stars 6x2 + records 8x2 + reserved(3). It used to reserve 4,
+     which fitted while the crate held six records; at eight it pushed the top
+     of the version nibble off the end, where it survived only because CODE_V
+     is small enough to fit in what was left. A ninth record does not fit at
+     all — progress-code.test.js fails on the arithmetic before it can ship. */
+  bits = (bits << 3n) | 0n; // reserved
   let body = "";
   for (let i = 6; i >= 0; i--) body += B32[Number((bits >> BigInt(i * 5)) & 31n)];
   let sum = 0;
   for (const c of body) sum += B32.indexOf(c);
   return `LL-${body.slice(0, 4)}-${body.slice(4)}${B32[sum % 32]}`;
+}
+
+/* Codes written before the crate changed, in December 2026. The crate held six
+   records and the version nibble sat three bits lower, so an old code can
+   never be mistaken for a new one: nothing the encoder above can write leaves
+   only that bit set. They are in children's books, so they still have to
+   work — every star comes back, and so do medals for the records that are
+   still on the shelf. */
+const OLD_CRATE = ["warehouse", "acid", "sunrise", "rave", "deep", "hardfloor"];
+
+function decodeOld(bits) {
+  const reserved = Number(bits & 15n);
+  bits >>= 4n;
+  const records = {};
+  for (let i = OLD_CRATE.length - 1; i >= 0; i--) {
+    const r = Number(bits & 3n);
+    bits >>= 2n;
+    if (r && TRACKS.some((t) => t.id === OLD_CRATE[i])) records[OLD_CRATE[i]] = RANK_RECORD[r];
+  }
+  const stars = [];
+  for (let i = 5; i >= 0; i--) {
+    stars[i] = Number(bits & 3n);
+    bits >>= 2n;
+  }
+  return { stars, records, reserved };
 }
 
 export function decodeProgress(raw) {
@@ -52,8 +83,9 @@ export function decodeProgress(raw) {
   if (B32[sum % 32] !== t[7]) return null; // a mistyped letter fails here
   let bits = 0n;
   for (const c of body) bits = (bits << 5n) | BigInt(B32.indexOf(c));
-  const reserved = Number(bits & 15n);
-  bits >>= 4n;
+  if (bits >> 28n === 1n) return decodeOld(bits);
+  const reserved = Number(bits & 7n);
+  bits >>= 3n;
   const records = {};
   for (let i = TRACKS.length - 1; i >= 0; i--) {
     const r = Number(bits & 3n);

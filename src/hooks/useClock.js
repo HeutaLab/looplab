@@ -31,7 +31,7 @@ export function useActiveLine(playInfo, elapsed) {
    network, so the progress travels the only way left: a short code they can
    copy into their book and type in at the other end.
 
-   32 bits: version(4) + stars 6x2 + records 6x2 + reserved(4), rendered in
+   35 bits: version(4) + stars 6x2 + records 8x2 + reserved(3), rendered in
    Crockford base32 (no I, L, O or U, so nothing reads as a 1 or a 0) with a
    check character, formatted LL-XXXX-XXXX. Restoring merges upward — it can
    only ever give a child more than they had, never less. */

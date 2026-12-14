@@ -7,7 +7,9 @@ import { Chip, Mentor, Rule, Stars } from "../ui/controls.jsx";
 
 export function MapScreen({ stars, records, loaded, persist, playerName, onOpen, onClub, onReport, onSwitch, onHoldStart, onHoldEnd }) {
   const clubOpen = stars[1] >= 3;
-  const golds = Object.values(records).filter((r) => r === "gold").length;
+  /* Counted over the crate, not over what is saved: a child can still hold
+     gold on a record that has since left the shelf. */
+  const golds = TRACKS.filter((t) => records[t.id] === "gold").length;
   /* The crate grows with the Studio, so the door says how much of it is
      open — a child can see that finishing a level opens a record. */
   const openTracks = TRACKS.filter((_, i) => trackOpen(i, stars, records)).length;

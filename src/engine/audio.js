@@ -4,6 +4,12 @@ import { LEAD } from "../theme.js";
 import { compile, compileLoops, capPreview } from "./interpreter.js";
 import { transport } from "./transport.js";
 
+/* How long a note is held. The interpreter gives an event a time but no
+   duration — `sleep` sets the gap to the next note, not the length of this
+   one — so length is a property of the voice. Only these two depart from the
+   default; giving the others their own would change records already shipping. */
+const HOLD = { tb303: 0.15, piano: 0.5 };
+
 /* Everything that makes a sound, in one place.
 
    The iPhone trick in unlockMedia must keep running SYNCHRONOUSLY inside the
@@ -66,6 +72,20 @@ export function useAudio({ volume, muted }) {
           envelope: { attack: 0.01, decay: 0.18, sustain: 0.25, release: 0.3 },
         }).connect(new Tone.Volume(vol).connect(master));
       const pretty_bell = new Tone.PolySynth(Tone.FMSynth).connect(new Tone.Volume(-6).connect(master));
+      /* Piano house needs a piano, and the app has to work offline after the
+         first load — so this one is synthesised rather than sampled, and adds
+         no assets. FM does the job: a bright modulator that dies inside a
+         fifth of a second is the struck-string attack, and a carrier that
+         decays to almost no sustain is the ring after it. Honestly an
+         electric piano rather than a grand, which suits house either way. */
+      const piano = new Tone.PolySynth(Tone.FMSynth, {
+        harmonicity: 2,
+        modulationIndex: 4.5,
+        oscillator: { type: "triangle" },
+        modulation: { type: "sine" },
+        envelope: { attack: 0.002, decay: 1.1, sustain: 0.04, release: 0.7 },
+        modulationEnvelope: { attack: 0.001, decay: 0.18, sustain: 0, release: 0.1 },
+      }).connect(new Tone.Volume(-5).connect(master));
       const prophet = new Tone.PolySynth(Tone.Synth, {
         oscillator: { type: "fatsawtooth", spread: 25, count: 3 },
         envelope: { attack: 0.02, decay: 0.3, sustain: 0.4, release: 0.4 },
@@ -87,6 +107,7 @@ export function useAudio({ volume, muted }) {
         saw: mk("sawtooth", -7),
         square: mk("square", -8),
         pretty_bell,
+        piano,
         prophet,
         tb303,
         kick,
@@ -101,7 +122,7 @@ export function useAudio({ volume, muted }) {
     try {
       if (ev.kind === "note") {
         const syn = s[ev.synth] || s.beep;
-        syn.triggerAttackRelease(Tone.Frequency(ev.note, "midi"), ev.synth === "tb303" ? 0.15 : 0.3, t);
+        syn.triggerAttackRelease(Tone.Frequency(ev.note, "midi"), HOLD[ev.synth] || 0.3, t);
       } else if (ev.kind === "bd_haus") s.kick.triggerAttackRelease("C2", "8n", t);
       else if (ev.kind === "sn_dolf") s.snare.triggerAttackRelease("16n", t);
       else if (ev.kind === "drum_cymbal_closed") s.hat.triggerAttackRelease(0.05, t);
