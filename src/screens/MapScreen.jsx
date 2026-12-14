@@ -45,7 +45,7 @@ export function MapScreen({ stars, records, loaded, persist, playerName, onOpen,
   }, [said]);
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="studio-map flex flex-col gap-4">
       <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-1 pt-2">
         <div>
           <h1
@@ -185,7 +185,7 @@ export function MapScreen({ stars, records, loaded, persist, playerName, onOpen,
         aria-disabled={!clubOpen || undefined}
         className="flex items-center gap-3 p-4 text-left"
         style={{
-          background: clubOpen ? CLUB.void : "#17142F",
+          background: clubOpen ? CLUB.void : "#202529",
           border: `1px solid ${clubOpen ? CLUB.ink : C.line}`,
           borderRadius: 4,
         }}

@@ -2,6 +2,7 @@ import React from "react";
 import { createRoot } from "react-dom/client";
 import "./index.css";
 import LoopLab from "./App.jsx";
+import "./studio.css";
 
 /* A crash inside the component would otherwise leave a blank page with the
    reason only in the console — show it on screen instead. */
@@ -19,7 +20,7 @@ class Boundary extends React.Component {
   render() {
     if (this.state.err)
       return (
-        <pre style={{ padding: 16, color: "#FF6B6B", whiteSpace: "pre-wrap", fontSize: 12 }}>
+        <pre style={{ padding: 16, color: "#ff7774", whiteSpace: "pre-wrap", fontSize: 12 }}>
           {String((this.state.err && this.state.err.stack) || this.state.err)}
         </pre>
       );

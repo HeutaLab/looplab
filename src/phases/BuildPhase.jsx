@@ -193,7 +193,7 @@ export function BuildPhase({ mentor, level, playInfo, playTag, elapsed, playMult
           )}
         </div>
         {codeMode === "chips" ? (
-          <div className="max-h-52 overflow-y-auto rounded-[4px] p-2" style={{ background: "#151233", border: `1px solid ${C.line}` }}>
+          <div className="max-h-52 overflow-y-auto rounded-[4px] p-2" style={{ background: "#101416", border: `1px solid ${C.line}` }}>
             {lines.length === 0 && (
               <div className="px-2 py-3 text-center text-sm font-semibold" style={{ color: C.dim }}>
                 # empty — tap a chip below to write your first line

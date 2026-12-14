@@ -17,7 +17,7 @@ export function LevelScreen(props) {
      name that led nowhere. */
   const mentor = CREW[levelIdx];
   return (
-    <div className="flex flex-col gap-3">
+    <div className="studio-level flex flex-col gap-3">
       <div className="flex items-center gap-3">
         <button onClick={back} aria-label="Back to the map" className="text-xl" style={{ color: C.dim, minWidth: 44, minHeight: 44 }}>
           ←

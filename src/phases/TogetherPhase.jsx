@@ -76,7 +76,7 @@ export function TogetherPhase({ mentor, level, playInfo, playTag, elapsed, playL
       <NoteHighway playInfo={playInfo} elapsed={elapsed} />
       </div>
       <div className={PHASE["gap-3"].edit}>
-      <div className="p-2" style={{ background: "#151233", borderRadius: 4, border: `1px solid ${C.line}` }}>
+      <div className="p-2" style={{ background: "#101416", borderRadius: 4, border: `1px solid ${C.line}` }}>
         {tg.lines.map((L, i) => {
           const isBlank = L.blank !== undefined;
           if (isBlank) bCounter++;

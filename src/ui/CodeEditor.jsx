@@ -30,7 +30,7 @@ export function CodeEditor({ value, onChange, errors, chipGroups, mode, disabled
 
   return (
     <div className="flex flex-col gap-2">
-      <div className="rounded-[4px] p-2" style={{ background: "#151233", border: `1px solid ${errors.length ? C.orange : C.line}` }}>
+      <div className="rounded-[4px] p-2" style={{ background: "#101416", border: `1px solid ${errors.length ? C.orange : C.line}` }}>
         <textarea
           ref={ref}
           value={value}

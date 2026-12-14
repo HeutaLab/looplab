@@ -394,7 +394,7 @@ export function ClubHighway({ track, loopLines, playInfo, elapsed, focus, hole, 
         ctx.globalAlpha = flash;
         ctx.fillStyle = CLUB.ok;
         /* canvas has no letter-spacing, so the word is drawn letter by letter
-           to open the tracking Fredoka's heavy weight needs on a dark ground */
+           to open the tracking a heavy weight needs on a dark ground */
         const word = "PERFECT!";
         const track = 1.1;
         const widths = [...word].map((ch) => ctx.measureText(ch).width);
@@ -436,7 +436,7 @@ export function ClubHighway({ track, loopLines, playInfo, elapsed, focus, hole, 
     }
 
     const MONO = '"JetBrains Mono", ui-monospace, Menlo, "Courier New", monospace';
-    const UI = '"Fredoka", system-ui, sans-serif';
+    const UI = '"Atkinson Hyperlegible Next", system-ui, sans-serif';
 
     /* Reduced motion: the pit holds still as a diagram, the track still runs. */
     const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;

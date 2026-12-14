@@ -187,7 +187,7 @@ export function LiveSet({ track, startLines, ensureAudio, trigger, unlockMedia, 
           <span>CROWD HYPE</span>
           <span style={{ color: e.hype >= 70 ? C.green : e.hype >= 35 ? C.yellow : C.red }}>{Math.round(e.hype)}%</span>
         </div>
-        <div className="mt-1 h-3 w-full overflow-hidden rounded-full" style={{ background: "#151233" }}>
+        <div className="mt-1 h-3 w-full overflow-hidden rounded-full" style={{ background: "#101416" }}>
           <div
             className="h-full rounded-full transition-all"
             style={{
@@ -262,7 +262,7 @@ export function LiveSet({ track, startLines, ensureAudio, trigger, unlockMedia, 
       </BigButton>
 
       {/* live code editor */}
-      <div className="max-h-44 overflow-y-auto rounded-[4px] p-2" style={{ background: "#151233", border: `1px solid ${glitchHere ? C.red : C.line}` }}>
+      <div className="max-h-44 overflow-y-auto rounded-[4px] p-2" style={{ background: "#101416", border: `1px solid ${glitchHere ? C.red : C.line}` }}>
         {lines.map((L, i) => (
           <CodeLine
             key={i}

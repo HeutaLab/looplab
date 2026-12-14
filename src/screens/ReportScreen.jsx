@@ -37,7 +37,7 @@ export function ReportScreen({ stars, records, name, onName, onRestore, onBack }
           maxLength={16}
           autoCapitalize="words"
           className="mt-1 w-full rounded-[4px] px-3 py-2 font-bold outline-none"
-          style={{ background: "#151233", color: C.ink, border: `1px solid ${C.line}`, fontSize: 16 }}
+          style={{ background: "#101416", color: C.ink, border: `1px solid ${C.line}`, fontSize: 16 }}
         />
         <div className="mt-1 text-[11px] font-semibold" style={{ color: C.dim }}>
           This is the name on your player. Changing it here renames you everywhere — it stays on this device and is never sent anywhere.
@@ -86,7 +86,7 @@ export function ReportScreen({ stars, records, name, onName, onRestore, onBack }
               autoCorrect="off"
               spellCheck={false}
               className="flex-1 rounded-[4px] px-3 py-2 font-mono font-bold outline-none"
-              style={{ background: "#151233", color: C.ink, border: `1px solid ${C.line}`, fontSize: 16 }}
+              style={{ background: "#101416", color: C.ink, border: `1px solid ${C.line}`, fontSize: 16 }}
             />
             <Chip
               small
@@ -123,7 +123,7 @@ export function ReportScreen({ stars, records, name, onName, onRestore, onBack }
         </div>
       </div>
 
-      <div className="max-h-64 overflow-y-auto rounded-[4px] p-3" style={{ background: "#151233", border: `1px solid ${C.line}` }}>
+      <div className="max-h-64 overflow-y-auto rounded-[4px] p-3" style={{ background: "#101416", border: `1px solid ${C.line}` }}>
         <pre className="whitespace-pre-wrap font-mono" style={{ color: C.aqua, fontSize: 11, lineHeight: 1.6 }}>{text}</pre>
       </div>
 

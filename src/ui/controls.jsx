@@ -55,7 +55,7 @@ export function BigButton({ onClick, disabled, color = C.pink, why, children }) 
         borderRadius: 999,
         background: disabled ? "transparent" : color,
         border: `1.5px solid ${disabled ? C.line : color}`,
-        color: disabled ? C.dim : "#14102A",
+        color: disabled ? C.dim : "#15181b",
         opacity: disabled ? 0.85 : 1,
         letterSpacing: "0.01em",
       }}
@@ -111,7 +111,7 @@ export function Mark({ state, size = 14 }) {
   return (
     <svg width={size} height={size} viewBox="0 0 16 16" aria-hidden="true" style={{ flexShrink: 0 }}>
       <rect x="1.5" y="1.5" width="13" height="13" rx="2" fill={state === "done" ? C.green : "none"} stroke={stroke} strokeWidth="1.5" />
-      {state === "done" && <path d="M4.5 8.2l2.4 2.4 4.6-5" fill="none" stroke="#14102A" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />}
+      {state === "done" && <path d="M4.5 8.2l2.4 2.4 4.6-5" fill="none" stroke="#15181b" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />}
       {state === "now" && <circle cx="8" cy="8" r="2.6" fill={C.yellow} />}
       {state === "locked" && <path d="M5.5 8h5" stroke={C.line} strokeWidth="1.5" strokeLinecap="round" />}
     </svg>

@@ -7,11 +7,11 @@
    them. So the fonts are bundled, not borrowed, and no CDN is involved — a
    classroom with the wifi down still gets the right screen.
 
-   Fredoka for the interface and JetBrains Mono for code, per the Club
-   handoff. Both are variable, both SIL Open Font License 1.1, licences in
-   src/fonts/. Atkinson Hyperlegible stays alongside them: it was chosen
-   because a child has to tell `play 45` from `play 46` across a room, and if
-   Fredoka's rounder letterforms ever cost that, the swap back is one line. */
+   Atkinson Hyperlegible for the interface and JetBrains Mono for code, per
+   the Studio Edition. Atkinson was chosen because a child has to tell
+   `play 45` from `play 46` across a room. Fredoka stays for the Club booth,
+   which keeps its own voice. All variable, all SIL Open Font License 1.1,
+   licences in src/fonts/. */
 @font-face {
   font-family: "Fredoka";
   src: url("./fonts/fredoka.woff2") format("woff2");
@@ -67,7 +67,7 @@ h3 {
    — could not tell what they were about to press. :focus-visible means a
    mouse or a finger never sees this, only a keyboard does. */
 :focus-visible {
-  outline: 2px solid #ffd34d;
+  outline: 2px solid #ffc45f;
   outline-offset: 2px;
   border-radius: 3px;
 }
@@ -82,7 +82,7 @@ button,
    behind it in a standalone browser tab. */
 body {
   margin: 0;
-  background: #110f26;
-  color: #f4f2ff;
-  font-family: "Fredoka", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  background: #15181b;
+  color: #f5f4ed;
+  font-family: "Atkinson Hyperlegible Next", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 }

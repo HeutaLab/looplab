@@ -1,0 +1,168 @@
+/* Studio Edition.
+
+   The look of everything outside the Club booth: charcoal ground, square
+   corners, a faint 32px grid, and a map set like a record sleeve. It arrived
+   as a stylesheet laid over a finished build (LoopLab-Studio.zip, December
+   2026), which is why it leans on #root and !important: it has to win against
+   Tailwind utilities and inline styles in the components.
+
+   Imported last, from main.jsx. Colours match C in theme.js; change both. */
+
+:root {
+  color-scheme: dark;
+  --studio-panel: #22272b;
+  --studio-line: #485158;
+  --studio-pink: #ff4386;
+  --studio-aqua: #6de0e7;
+}
+
+/* ---------- everywhere ---------- */
+
+#root > .min-h-screen {
+  font-family: "Atkinson Hyperlegible Next", system-ui, sans-serif !important;
+  background-image:
+    linear-gradient(90deg, #ffffff03 1px, transparent 1px),
+    linear-gradient(#ffffff03 1px, transparent 1px) !important;
+  background-size: 32px 32px !important;
+}
+
+#root .mx-auto.max-w-md {
+  padding-top: 38px;
+  padding-bottom: 48px;
+}
+
+/* Not the booth's title: that one is set in Fredoka, which stops at 700, and a
+   browser asked for 750 smears the letters to fake it. */
+#root h1:not(.booth-who),
+#root h2,
+#root h3 {
+  letter-spacing: -0.035em;
+  font-weight: 750;
+}
+
+#root button {
+  border-radius: 4px !important;
+  transition: background-color 0.15s, filter 0.15s;
+}
+#root button:not(:disabled):not([aria-disabled="true"]):hover { filter: brightness(1.13); }
+#root button:focus-visible {
+  outline: 2px solid #ffc45f;
+  outline-offset: 3px;
+}
+
+#root input,
+#root textarea { border-radius: 3px !important; }
+
+#root [class*="rounded-3xl"],
+#root [class*="rounded-2xl"],
+#root [class*="rounded-xl"] { border-radius: 5px !important; }
+
+/* ---------- the map ---------- */
+
+#root .studio-map h1 {
+  font-size: clamp(42px, 6vw, 82px);
+  line-height: 0.95;
+  letter-spacing: -0.075em;
+  text-transform: uppercase;
+  font-weight: 800;
+}
+#root .studio-map h1::after {
+  content: ".";
+  color: var(--studio-pink);
+}
+
+#root .studio-map > div:first-child {
+  position: relative;
+  padding: 24px 0 22px;
+  border-bottom: 1px solid var(--studio-line);
+}
+#root .studio-map > div:first-child::before {
+  content: "HEUTALAB  /  LIVE CODING SERIES";
+  display: block;
+  position: absolute;
+  top: 0;
+  font: 10px "JetBrains Mono", monospace;
+  letter-spacing: 0.13em;
+  color: var(--studio-aqua);
+}
+
+/* DJ Loop's welcome */
+#root .studio-map > div:nth-child(2) {
+  background: var(--studio-panel);
+  padding: 14px 16px !important;
+}
+
+/* The crew heading. "Your crew" is still there for a screen reader — out of
+   sight rather than display: none, so the list keeps its heading. */
+#root .studio-map > div:nth-child(3) {
+  position: relative;
+  margin-top: 10px;
+}
+#root .studio-map > div:nth-child(3)::before {
+  content: "01 / STUDIO SESSIONS";
+  font: 10px "JetBrains Mono", monospace;
+  letter-spacing: 0.1em;
+  color: var(--studio-aqua);
+}
+#root .studio-map > div:nth-child(3) > :first-child {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+/* The crew, as cards: two across, reading left to right */
+#root .studio-map ul[role="list"] {
+  gap: 10px !important;
+  grid-auto-flow: row !important;
+  grid-template-rows: none !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+}
+#root .studio-map ul[role="list"] li button {
+  background: var(--studio-panel);
+  border: 1px solid var(--studio-line);
+  border-left-width: 4px !important;
+  padding: 15px 12px;
+  min-height: 104px;
+  align-items: center;
+}
+#root .studio-map ul[role="list"] li button[aria-current="step"] {
+  background: #29272c;
+  box-shadow: inset 0 0 0 1px var(--studio-pink);
+}
+#root .studio-map ul[role="list"] li img {
+  width: 64px !important;
+  height: 64px !important;
+  border-radius: 3px !important;
+}
+
+/* the door to the Club */
+#root .studio-map > button { min-height: 96px; }
+
+#root .studio-map [role="status"] { font-family: inherit; }
+#root .studio-map .text-sm { font-size: 15px; }
+
+/* ---------- a level ---------- */
+
+#root .studio-level h1 {
+  font-size: 26px;
+  line-height: 1.12;
+}
+#root .studio-level > div:first-child {
+  padding: 12px 0;
+  border-bottom: 1px solid var(--studio-line);
+}
+#root .studio-level > div:nth-child(2) {
+  background: var(--studio-panel);
+  padding: 4px 8px 0;
+}
+#root .studio-level [class*="lg:grid-cols-2"] { gap: 18px !important; }
+
+/* ---------- phones ---------- */
+
+@media (max-width: 650px) {
+  #root .studio-map ul[role="list"] { grid-template-columns: 1fr !important; }
+  #root .studio-map h1 { font-size: 52px; }
+  #root .mx-auto.max-w-md { padding-top: 50px; }
+}

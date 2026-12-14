@@ -105,7 +105,7 @@ export function Soundcheck({ track, playInfo, playTag, elapsed, playLines, stopA
         })}
       </div>
       {codeMode === "chips" ? (
-        <div className="max-h-56 overflow-y-auto rounded-[4px] p-2" style={{ background: "#151233", border: `1px solid ${C.line}` }}>
+        <div className="max-h-56 overflow-y-auto rounded-[4px] p-2" style={{ background: "#101416", border: `1px solid ${C.line}` }}>
           {lines.map((L, i) => (
             <CodeLine
               key={i}

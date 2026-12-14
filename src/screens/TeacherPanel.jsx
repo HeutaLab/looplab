@@ -31,7 +31,7 @@ export function TeacherPanel({ pin, onPin, onUnlockAll, onResetPlayer, onPlayers
               inputMode="numeric"
               aria-label="Teacher PIN"
               className="mt-2 w-full rounded-[4px] px-3 py-2 text-center font-mono font-bold outline-none"
-              style={{ background: "#151233", color: C.ink, border: `1px solid ${wrong ? C.red : C.line}`, fontSize: 22, letterSpacing: 6 }}
+              style={{ background: "#101416", color: C.ink, border: `1px solid ${wrong ? C.red : C.line}`, fontSize: 22, letterSpacing: 6 }}
             />
             {wrong && (
               <div className="mt-1 text-xs font-bold" style={{ color: C.red }}>
@@ -87,7 +87,7 @@ export function TeacherPanel({ pin, onPin, onUnlockAll, onResetPlayer, onPlayers
                   placeholder="new 4 digits"
                   aria-label="New teacher PIN"
                   className="flex-1 rounded-[4px] px-3 py-2 text-center font-mono font-bold outline-none"
-                  style={{ background: "#151233", color: C.ink, border: `1px solid ${C.line}`, fontSize: 16, letterSpacing: 4 }}
+                  style={{ background: "#101416", color: C.ink, border: `1px solid ${C.line}`, fontSize: 16, letterSpacing: 4 }}
                 />
                 <Chip small disabled={newPin.length !== 4} onClick={() => { onPin(newPin); setNewPin(""); }}>
                   Save

@@ -6,24 +6,24 @@ export const LEAD = 1.6;
    same screen. The stacks below are only what renders in the moment before
    the file loads, or if it fails to. */
 export const TYPE = {
-  ui: '"Fredoka", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif',
+  ui: '"Atkinson Hyperlegible Next", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif',
   code: '"JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, "Courier New", monospace',
 };
 
 export const C = {
-  bg: "#110F26",
-  panel: "#1D1A3E",
-  panel2: "#26225A",
-  line: "#332E66",
-  ink: "#F4F2FF",
-  dim: "#A29CCB",
-  pink: "#FF5CA8",
-  yellow: "#FFD34D",
-  aqua: "#45E0BE",
-  violet: "#9C8BFF",
-  orange: "#FF9A57",
-  green: "#5CE07E",
-  red: "#FF6B6B",
+  bg: "#15181b",
+  panel: "#22272b",
+  panel2: "#30373c",
+  line: "#485158",
+  ink: "#f5f4ed",
+  dim: "#b4bec3",
+  pink: "#ff4386",
+  yellow: "#ffc45f",
+  aqua: "#6de0e7",
+  violet: "#b7a4ef",
+  orange: "#ffad70",
+  green: "#c9ef78",
+  red: "#ff7774",
 };
 
 export const LANES = [C.pink, C.orange, C.yellow, C.aqua, C.violet];
@@ -34,8 +34,8 @@ export const LANES = [C.pink, C.orange, C.yellow, C.aqua, C.violet];
    the fault again because no lane is red. Note ink is the dark the tokens
    print their token in. */
 export const CLUB = {
-  void: "#07060c",
-  glow: "#161027",   /* the panel glow behind the highway side */
+  void: "#101315",
+  glow: "#20272b",   /* the panel glow behind the highway side */
   ink: "#f3eee4",
   dim: "#c9c3d4",
   noteInk: "#0c0910",
@@ -59,7 +59,7 @@ export const DRUM_EMOJI = { bd_haus: "🦶", sn_dolf: "🥁", drum_cymbal_closed
 
 /* ---------- tiny Sonic Pi interpreter ---------- */
 
-export const tokColor = { kw: "#B7A9FF", num: C.yellow, sym: C.aqua };
+export const tokColor = { kw: "#c5b5ff", num: C.yellow, sym: C.aqua };
 
 /* Phase screens split in two on a large screen. A phone keeps the single
    stacked column it always had; from lg up, the parts a player watches — the

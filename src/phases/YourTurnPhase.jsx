@@ -64,7 +64,7 @@ export function YourTurnPhase({ mentor, level, playInfo, playTag, elapsed, playL
       <NoteHighway playInfo={playInfo} elapsed={elapsed} />
       </div>
       <div className={PHASE["gap-3"].edit}>
-      <div className="p-2" style={{ background: "#151233", borderRadius: 4, border: `1px solid ${C.line}`, minHeight: 96 }}>
+      <div className="p-2" style={{ background: "#101416", borderRadius: 4, border: `1px solid ${C.line}`, minHeight: 96 }}>
         {effective.length === 0 && (
           <div className="px-2 py-3 text-sm" style={{ color: C.dim, fontFamily: TYPE.code }}>
             # your code goes here — tap a chip below

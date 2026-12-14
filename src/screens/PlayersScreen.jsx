@@ -76,7 +76,7 @@ export function PlayersScreen({ players, currentId, onOpen, onAdd, onRemove, onB
             maxLength={16}
             autoCapitalize="words"
             className="mt-1 w-full rounded-[4px] px-3 py-2 font-bold outline-none"
-            style={{ background: "#151233", color: C.ink, border: `1px solid ${C.line}`, fontSize: 16 }}
+            style={{ background: "#101416", color: C.ink, border: `1px solid ${C.line}`, fontSize: 16 }}
           />
           <div className="mt-1 text-[11px] font-semibold" style={{ color: C.dim }}>
             First name only. This stays on this device and is never sent anywhere.
