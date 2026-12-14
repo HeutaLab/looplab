@@ -2,7 +2,7 @@
 
 *A source document describing what LoopLab is, what it teaches, how it teaches it, and
 how a learner or a teacher moves through it. Everything here describes the site as it
-actually is.*
+actually is, and was last checked against the live app on 14 December 2026.*
 
 ---
 
@@ -12,7 +12,7 @@ LoopLab is a browser-based music-coding game that teaches children to write **re
 Pi code** — the same commands, synth names and sample names used in the free Sonic Pi
 desktop application — by using that code to make dance music they can hear immediately.
 It has two halves. **The Studio** is a six-level course that introduces one coding idea
-at a time. **The Club** is a performance area where the learner takes six original dance
+at a time. **The Club** is a performance area where the learner takes eight original dance
 tracks, debugs them by ear, and then performs them live to an animated crowd, editing the
 code while it is playing. Nothing the learner writes is thrown away: any track can be
 copied out as plain Sonic Pi source and pasted into the real application. The strapline
@@ -26,7 +26,7 @@ no network calls after the page loads, and works offline. It deploys as a static
 
 ## 2. Who it is for, and where it is used
 
-- **Age range:** roughly 10–13 (upper primary and lower secondary).
+- **Age range:** 9–13 (upper primary and lower secondary).
 - **Two settings, deliberately both supported at once:**
   - **In school** — shared devices, a class of up to about 30, lessons of about 45
     minutes, often two children to one machine.
@@ -58,31 +58,34 @@ invented pseudo-language and no block-only dialect that has to be unlearned late
 | `use_synth :saw` | Changes the instrument used by every `play` after it. | Level 4 |
 | `live_loop :drums do` … `end` | A loop that runs forever, on its own, alongside other live loops. | Level 5 |
 | `use_bpm 130` | Sets the tempo in beats per minute. | Level 6 |
-| `play choose([60, 64, 67, 72])` | Picks one note at random from a list, every time round. | Level 6 |
+| `play choose([57, 60, 62, 64, 67])` | Picks one note at random from a list, every time round. | Level 6 |
 | `sample choose([:sn_dolf, :drum_cymbal_closed])` | The same idea for drums. | Level 6 |
 | `sleep rrand(0.25, 0.5)` | Waits a random amount of time between two values. | Level 6 |
 
 ### The three drum samples
 
-- `:bd_haus` — the house kick drum (the "boom"), shown in the game with 🦶
+- `:bd_haus` — the house kick drum (the "boom"), shown on the Studio's note highway with 🦶
 - `:sn_dolf` — the snare (the "crack"), shown with 🥁
 - `:drum_cymbal_closed` — the closed hi-hat (the "tss"), shown with ✨
 
 These are the genuine Sonic Pi sample names, kept deliberately rather than simplified, so
 that the code transfers. The site teaches the everyday word and the real name together.
 
-### The six instruments (`use_synth`)
+### The seven instruments (`use_synth`)
 
 `:beep` (the default, a soft triangle tone) · `:saw` (buzzy) · `:square` (game-console
-sounding) · `:tb303` (squelchy acid bass) · `:prophet` (warm chord pad) · `:pretty_bell`
-(dreamy bell).
+sounding) · `:tb303` (squelchy acid bass) · `:prophet` (wide and warm, good for chords) ·
+`:pretty_bell` (dreamy bell) · `:piano` (an electric-piano sound for house chords and bass).
 
 ### The note numbers in use
 
-The palettes offer 33, 36, 38, 40, 43, 45, 48, 52, 55, 57, 59, 60, 62, 64, 66, 67, 69, 72,
-76 and 79 — bass notes in the 30s and 40s, melody notes in the 60s and 70s. Learners are
-never asked to name a note; they learn that *bigger number = higher sound* and that certain
-numbers sound good together.
+The palettes offer notes between 31 and 79 — bass notes in the 30s and 40s, melody notes
+in the 60s and 70s. Learners are never asked to name a note; they learn that *bigger number =
+higher sound* and that certain numbers sound good together.
+
+In the Studio that second idea is built in. The notes offered in Levels 1, 2 and 4 are 48, 52,
+55, 57, 60, 62, 64, 67, 69 and 72, which all belong to one five-note scale (A minor
+pentatonic), so whatever a learner writes there, the notes fit each other.
 
 ### Timing
 
@@ -98,23 +101,41 @@ The learner sees a small number of screens:
 
 1. **"Who's playing?"** — a list of players on this device. On a fresh device this is the
    first thing shown; the learner types a first name or nickname.
-2. **The Map** — the home screen. It shows the LoopLab title, a mentor greeting, the six
-   Studio levels as a vertical list with star ratings and locks, and the entrance to The
-   Club. It also carries the save indicator and links to "My progress" and "Switch player".
+2. **The Map** — the home screen. It shows the LoopLab title, a greeting from DJ Loop, the
+   six Studio levels as a crew of six characters with star ratings and locks, and the
+   entrance to The Club. It also carries the save indicator and buttons for "My progress" and
+   "Switch player".
 3. **A Level screen** — three phase tabs across the top and the current phase below.
-4. **The Club** — a "crate" of six records to pick from.
-5. **The DJ screen** — soundcheck, then the live set, then a results card.
+4. **The Club** — a "crate" of eight records to pick from.
+5. **The record screen** — repairing the record, then the live set, then a results card.
 6. **My progress** — the report, the progress code, and the code-entry box.
 7. **The Teacher panel** — hidden; see §11.
 
-A mentor character called **DJ Loop** (a 🤖 avatar) speaks in a small speech bubble at the
-top of nearly every screen. DJ Loop explains the idea, reacts to what the learner did, and
-gives the encouragement. All instructional voice in the game is DJ Loop's.
+### The crew
 
-Beneath most screens is a **note highway**: a five-lane view where each note or drum hit
-falls down the screen and bursts on a hit line exactly as it sounds. Low sounds occupy the
-left lanes, high sounds the right; drums are squares, notes are circles labelled with their
-number. It exists so that code, sound and time are visibly the same thing.
+Each Studio level has its own mentor, who appears on the map, greets the learner at the top of
+the level and does the teaching there.
+
+| Level | Mentor | Who they are | The code they teach | What they say on the map |
+|---|---|---|---|---|
+| 1 | Reverb | a robot with a screen for a face | `play` + `sleep` | *"Every note is a number. I'll count the gaps."* |
+| 2 | Octave | an owl in spiral goggles | `3.times do` | *"Write the pattern once. The loop does the repeating."* |
+| 3 | Sample Sam | a hedgehog with patch-cable quills | `sample` | *"Kick, hat, snare, hat — all real sample names."* |
+| 4 | Synth-ia | a hooded wizard with a glowing keytar | `use_synth` | *"Pick your sound: buzzy saw, game-y square, dreamy bell."* |
+| 5 | Cadence | a capybara in a hoodie and headphones | `live_loop` | *"Take your time: drums and bass, side by side."* |
+| 6 | Echo & BPM | a cat beside a metronome | `use_bpm` + `choose` | *"Set the tempo first — then let the notes surprise you."* |
+
+A seventh voice, **DJ Loop**, hosts everything outside the levels: the map, The Club and the
+live set. **Amp**, an amplifier with a face, is on the door of The Club.
+
+### The note highway
+
+In the Studio and the live set there is a **note highway**: a five-lane view where each note or
+drum hit falls down the screen and bursts on a hit line exactly as it sounds. Low sounds occupy
+the left lanes, high sounds the right; drums are squares, notes are circles labelled with their
+number. On the Club's repair screen the highway has one lane per loop instead, and each falling
+tile is labelled with the line of code that made it. Either way it exists so that code, sound
+and time are visibly the same thing.
 
 ---
 
@@ -124,18 +145,19 @@ number. It exists so that code, sound and time are visibly the same thing.
 
 Every level in the Studio has three phases, shown as tabs and worth one star each:
 
-- **👀 I do — "Watch."** DJ Loop's own code is on screen. The learner presses play, hears
-  it, and watches the highway. A closing message explains what just happened. The "next"
-  button only becomes available once the demo has actually played through.
-- **🤝 We do — "Together."** The same kind of code, but with two blanks in it. Four chips
-  are offered, of which two are correct. The learner taps chips into the blanks and presses
-  **▶ Play & check**. There is also **🎧 Hear the goal**, which plays the correct version.
-  A wrong answer is answered with a hint that points at listening, never at failure.
-- **🚀 You do — "Your turn."** An open build with a palette of chips and a checklist of
-  goals (for example, *use `play` at least four times*). Goals tick green as they are met.
-  The level completes when every goal is met **and** the learner has played their own track.
+- **I do — "Watch."** The mentor's own code is on screen. The learner presses play, hears it,
+  and watches the highway. A closing message explains what just happened. The button to move on
+  (*"Got it! Next"*) only becomes available once the demo has actually played through.
+- **We do — "Together."** The same kind of code, but with two blanks in it (three in Level 6).
+  Four chips are offered, and not all of them belong. The learner taps chips into the blanks
+  and presses **Play & check**. There is also **Hear the goal**, which plays the correct
+  version. A wrong answer is answered with a hint that points at listening, never at failure.
+- **You do — "Your turn."** An open build with a palette of chips and a checklist of goals (for
+  example, *use `play` at least four times*). Goals tick green as they are met. The level
+  completes when every goal is met **and** the learner has played their own track.
 
-In Levels 5 and 6 the third phase is replaced by the **🧱 Build Lab** (see §5.3).
+In Levels 5 and 6 the third phase is a staged build instead, with the tab reading
+"Build it" (see §5.3).
 
 Completing all three phases awards three stars, triggers a confetti celebration, and
 unlocks the next level.
@@ -147,15 +169,19 @@ scaffolding across the whole site, in three named modes:
 
 | Mode | What the learner does | Where it appears |
 |---|---|---|
-| **chips** | Taps buttons; each tap adds a whole line of code. No typing at all. | Studio Levels 1–4; club tracks *Warehouse 909* and *Acid Alley* |
-| **hybrid** | Types into a real code editor — and the chips are still there, but a chip now *types its text at the cursor* instead of adding a line. The learner watches the syntax appear, then starts typing it themselves. | Studio Level 5; club track *Piano Sunrise* |
-| **typed** | Types the code. The chips are hidden behind a button labelled *"Stuck? Show me the blocks 🧱"*, one tap away. | Studio Level 6; club tracks *Rave Siren*, *Deep Down*, *Hardfloor Finale* |
+| **chips** | Taps buttons; each tap writes the code. No typing at all. | Studio Levels 1–4; club records *Basement 707* and *Acid Alley* |
+| **hybrid** | Types into a real code editor — and the chips are still there, but a chip now *types its text at the cursor* instead of adding a line. The learner watches the syntax appear, then starts typing it themselves. | Studio Level 5; club records *Golden Hour* and *Two-Step Rain* |
+| **typed** | Types the code. The chips are hidden behind a button labelled *"Stuck? Show me the blocks"*, one tap away. | Studio Level 6; club records *Deep Water*, *Cold Signal*, *Breakbeat Junction* and *Hardfloor Finale* |
 
-Two design rules go with this: it is the *same editor* throughout, so nothing has to be
-relearned; and returning to the blocks is always one tap and is never described as a step
-backwards. (The button to hide them again reads *"Hide the blocks — I've got this ✍️"*.)
+Two design rules go with this: the scaffolding falls away but the code never changes, so nothing
+has to be relearned; and returning to the blocks is always one tap and is never described as a
+step backwards. (The button to hide them again reads *"Hide the blocks — I've got this"*.)
 
-### 5.3 The Build Lab (staged construction)
+In the Club the learner repairs one value at a time rather than writing whole lines, so hybrid
+and typed records work the same way there: typing is offered first, and the chips are one tap
+away behind *"Stuck? Show the chips"*.
+
+### 5.3 The staged build ("Build Lab")
 
 In Levels 5 and 6, instead of a free build, the learner works through numbered **stages**,
 each with a short brief, its own hint, and its own automatic check. Only the chips and loops
@@ -168,46 +194,52 @@ number of times, not just writing it, so that listening is part of the work.
 
 ## 6. The Studio, level by level
 
-### Level 1 — First Notes 🎵 · *"Notes are just numbers!"*
+### Level 1 — First Notes, with Reverb
 - **Idea:** `play` turns a number into a note; `sleep` puts a gap between notes.
-- **Watch:** a rising chord — `play 60`, `sleep 0.5`, `play 64`, `sleep 0.5`, `play 67`,
-  `sleep 0.5`, `play 72`.
-- **Together:** *Twinkle Twinkle* with two pieces missing — one `play` value and one
+- **Watch:** a riser, five notes climbing — `play 57`, `play 60`, `play 64`, `play 67`,
+  `play 72`, with `sleep 0.5` between them.
+- **Together:** an original dance hook with two pieces missing — one `play` value and one
   `sleep` value.
 - **Your turn goals:** use `play` at least 4 times; use `sleep` at least 3 times; use 2
   different note numbers.
-- **Palette:** notes 48, 52, 55, 60, 64, 67, 72; sleeps 0.25, 0.5, 1.
+- **Palette:** notes 48, 52, 55, 57, 60, 62, 64, 67, 69, 72; sleeps 0.25, 0.5, 1.
 
-### Level 2 — Loop Magic 🔁 · *"Repeat with 3.times do"*
-- **Idea:** a loop repeats code so you write less and get more music. Four lines make six
-  notes.
+### Level 2 — Loop Magic, with Octave
+- **Idea:** a loop repeats code so you write less and get more music. Inside `3.times do`, six
+  short lines (three notes, three sleeps) make nine notes. The sleeps are not all the same
+  length, so the pattern gallops when it repeats.
 - **Together:** fill in the repeat count and a missing note in a bouncy loop.
 - **Your turn goals:** turn on Repeat (which is a loop); at least 2 `play`s; at least 2
   `sleep`s.
 - **Completing this level unlocks The Club.**
 
-### Level 3 — Drum Machine 🥁 · *"sample plays drum sounds"*
-- **Idea:** `sample` plays drums, using their real names. The demo is kick–hat–snare–hat,
-  described as the pattern in thousands of songs.
-- **Together:** two drums have gone missing from the beat; the learner places the hat and
-  the snare by ear.
+### Level 3 — Drum Machine, with Sample Sam
+- **Idea:** `sample` plays drums, using their real names. The demo is a kick on every beat with
+  a hat in every gap — **four-on-the-floor**, the beat under most of the records in the Club.
+- **Together:** one kick is swapped for a snare, so the same four slots become a different
+  feel. The hat and the snare have gone missing; the learner places them by ear.
 - **Your turn goals:** 2 different drum sounds; Repeat on; 8 or more drum hits in total.
 
-### Level 4 — Super Jam ⭐ · *"use_synth + everything!"*
+### Level 4 — Super Jam, with Synth-ia
 - **Idea:** `use_synth` changes the instrument, and — crucially — **notes with no `sleep`
-  between them play at the same time**, which is how a drum and a bass note land together.
-- **Together:** choose the buzzy `:saw` sound and find a missing note.
-- **Your turn goals:** choose a sound with `use_synth`; use at least 1 drum sample; at
-  least 3 `play`s; Repeat on.
-- Finishing this level is framed as graduating: *"You're officially a LoopLab DJ!"*
+  between them play at the same time**. In the demo a kick and a bass note hit as one, and then
+  three notes together make a chord.
+- **Together:** choose the wide, warm `:prophet` sound and find the note that finishes the
+  chord.
+- **Your turn goals:** choose a sound with `use_synth`; use at least 1 drum sample; at least 3
+  `play`s; Repeat on.
+- Finishing this level is framed as graduating: *"You're a LoopLab DJ now. The Club is waiting —
+  go and bring the house down."*
 
-### Level 5 — Two Loops at Once 🔀 · *"live_loop — parts running side by side"*
-- **Idea:** real tracks have parts playing simultaneously. A `live_loop` runs forever on
-  its own, and you can have several, locked to the same clock. Runs at 126 BPM.
-- **Watch:** a drums loop and a bass loop, each exactly four beats long, running together.
-- **Together:** DJ Loop's drum loop is already rolling; the learner fills in the bass loop
-  so that it locks in.
-- **Build Lab (hybrid mode, beat counter visible), four stages:**
+### Level 5 — Two Loops at Once, with Cadence
+- **Idea:** real tracks have parts playing simultaneously. A `live_loop` runs forever on its
+  own, and you can have several, locked to the same clock. Runs at 126 BPM.
+- **Watch:** a drums loop one beat long and a `:piano` bass loop four beats long, running
+  together and staying in time. Every bass note falls in a gap between two kicks. This is the
+  groove under *Basement 707*, the first record in the Club.
+- **Together:** the mentor's drum loop is already rolling; the learner fills in the bass loop so
+  that it locks in.
+- **Staged build (hybrid mode, beat counter visible), four stages:**
   1. *Lay the foundation* — in `:drums`, at least 4 drum hits and sleeps totalling exactly
      4 beats.
   2. *Add the low end* — switch to `:bass`, at least 3 notes, sleeps totalling exactly 4
@@ -215,16 +247,18 @@ number of times, not just writing it, so that listening is part of the work.
   3. *Run them together* — press play and hear both loops at once.
   4. *Make it yours* — free build, 12+ lines across the two loops, then play it again.
 
-### Level 6 — Never the Same Twice 🎲 · *"choose, rrand and use_bpm"*
+### Level 6 — Never the Same Twice, with Echo & BPM
 - **Idea:** `use_bpm` sets the speed; `choose` picks a random item from a list every time
-  round, so the same code produces different music. Named for the learner as **generative
-  music**: *"Your program is composing."* Runs at 130 BPM.
-- **Together:** set the tempo and give `choose` a list of notes and a list of drums.
-- **Build Lab (typed mode), five stages:**
+  round, so the same code produces different music. This is **generative music**. The notes in
+  the demo's list all belong to one scale, which is why any pick sounds right: *"Pick a good
+  list and randomness cannot go wrong."* Runs at 130 BPM.
+- **Together:** set the tempo and give `choose` a list of notes and a list of drums. It plays
+  three times round, so the learner hears the same code come out differently in one go.
+- **Staged build (typed mode), five stages:**
   1. *Set the tempo* — add a `use_bpm` line (house lives around 126–134).
   2. *Add a random note* — a `play choose([...])` line.
   3. *Randomise the drums* — a `sample choose([...])` line, plus at least 3 sleeps, because
-     *"without sleeps, everything lands at once."*
+     *"Without sleeps, everything lands at once."*
   4. *Hear it change* — play the loop twice and listen to the difference.
   5. *Your generative track* — 10+ lines, play it, and copy it into real Sonic Pi.
 
@@ -238,77 +272,146 @@ number of times, not just writing it, so that listening is part of the work.
 
 ## 7. The Club
 
-The Club opens after Level 2. It contains six original tracks written in classic dance
-styles between 125 and 140 BPM. Every loop in every track is exactly one bar of real Sonic
-Pi code. The first two tracks are open; each later track unlocks when the learner earns any
-record on the one before it.
+The Club opens when the learner finishes Level 2 with all three stars. It holds a crate of
+eight original records written in classic dance styles, between 122 and 140 BPM. Each record is
+four live loops of real Sonic Pi code running at once. Most loops are one bar (four beats) long;
+the chords in *Golden Hour* and *Deep Water*, and the bass in *Golden Hour*, take two bars to
+come round.
 
-| # | Track | Style | BPM | Loops | Bugs | Mode |
-|---|---|---|---|---|---|---|
-| 1 | Warehouse 909 🏭 | Classic House | 128 | drums, claps, bass, stabs | 3 | chips |
-| 2 | Acid Alley 🧪 | Acid | 133 | drums, claps, acid, lead | 3 | chips |
-| 3 | Piano Sunrise 🌅 | Piano House | 126 | drums, claps, keys, bass | 3 | hybrid |
-| 4 | Rave Siren 📢 | Oldskool Rave | 138 | drums, stabs, lead, bass | 4 | typed |
-| 5 | Deep Down 🌊 | Deep House | 125 | drums, claps, sub, chords | 3 | typed |
-| 6 | Hardfloor Finale 🔥 | Peak-Time Techno | 140 | drums, claps, bass, siren | 4 | typed |
+| # | Record | Style | BPM | Key | Loops | Bugs | Mode | Opens |
+|---|---|---|---|---|---|---|---|---|
+| 1 | Basement 707 | Chicago House | 126 | A minor | drums, claps, bass, stabs | 3 | chips | with the Club |
+| 2 | Acid Alley | Acid House | 132 | E minor | drums, claps, acid, lead | 3 | chips | with the Club |
+| 3 | Golden Hour | Piano House | 124 | F major | drums, claps, keys, bass | 3 | hybrid | 5 Studio levels finished |
+| 4 | Two-Step Rain | UK Garage | 134 | G minor | drums, shaker, bass, chords | 4 | hybrid | 5 Studio levels finished |
+| 5 | Deep Water | Deep House | 122 | D minor | drums, claps, sub, chords | 3 | typed | 6 Studio levels finished |
+| 6 | Cold Signal | Detroit Techno | 130 | C minor | drums, claps, bass, arp | 3 | typed | 6 Studio levels finished |
+| 7 | Breakbeat Junction | Big Beat / Breaks | 136 | A minor | drums, hats, bass, riff | 4 | typed | 6 Studio levels finished |
+| 8 | Hardfloor Finale | Peak-Time Techno | 140 | G minor | drums, claps, bass, siren | 4 | typed | 6 Studio levels finished |
 
-Each track is played in three stages.
+A Studio level counts as finished when it has all three stars. The records open in step with the
+Studio on purpose: Level 5 teaches typing with blocks to hand and Level 6 teaches typing alone, so
+a learner is never given a record written in a way nobody has shown them. Earning any medal on a
+record also opens the one after it. The keys are given here for music teachers; the game itself
+does not show them.
 
-### 7.1 Soundcheck — debugging by ear
-Every track "arrives from the studio" with bugs planted in it: a sour bass note, a hat
-swapped for a snare, a sleep that makes the rhythm limp. The learner can:
-- **▶ Solo this loop** — hear just the loop they are working on,
-- **🎧 Hear it fixed** — hear the correct version of that loop for comparison,
-- **💡 Hints** — reveal a written clue for every bug (for example, *"The stabs are
-  stumbling — a sleep is wrong."*).
+Each record is played in two stages — repair it, then perform it — followed by a results card.
 
-In chips mode a tap on a line offers the legal alternatives for that line; in hybrid and
-typed mode the loop is edited as text. Soundcheck passes only when *every* loop matches the
-studio version again — including any line the learner changed themselves while hunting. If
-they have fixed all the planted bugs but left a stray edit, DJ Loop says so explicitly and
-distinguishes the two cases. Repairs are saved automatically, so an interrupted lesson does
-not mean listening for the same sour note twice.
+### 7.1 The eight records, and what is wrong with each
 
-This stage is the site's debugging curriculum: read, listen, compare against a known-good
-version, isolate, change one thing, listen again.
+Every record *"came back from the studio with bugs"*. The clues below are the game's own words,
+shown when a learner tries a repair that is not right yet. They never give the answer.
+
+1. **Basement 707** — Chicago house. A kick on every beat, with the piano bass and the piano
+   chord stabs sitting in the gaps between the kicks. Level 5 teaches its opening.
+   - *"One bass note leans a semitone too high."* (pitch)
+   - *"Something heavy got into the hats."* (wrong drum)
+   - *"The stabs are rushing — one gap is too short."* (timing)
+2. **Acid Alley** — acid house. A squelchy `:tb303` riff of sixteen quick notes under a buzzy
+   `:saw` lead.
+   - *"One note in the riff isn't in the key."* (pitch)
+   - *"The riff has developed a limp."* (timing)
+   - *"The siren has turned into a music box."* (wrong instrument)
+3. **Golden Hour** — piano house. Four piano chords spread over two bars, with the bass moving
+   underneath them.
+   - *"One note in the first chord is off-key."* (pitch)
+   - *"The bass takes a wrong turn on the third chord."* (pitch)
+   - *"The claps are coming in too early."* (timing)
+4. **Two-Step Rain** — UK garage. Not four-on-the-floor: there are only two kicks in the bar and
+   the second one lands off the beat, with the snare on beats 2 and 4.
+   - *"A kick has gone missing and the bounce went with it."* (wrong drum)
+   - *"One bass note is a semitone out."* (pitch)
+   - *"The stab chord has a sour note in the middle."* (pitch)
+   - *"The shaker is sliding away from the beat."* (timing)
+5. **Deep Water** — deep house, and the slowest record. Two long chords across eight beats with
+   plenty of space around them.
+   - *"The first chord is holding a note that doesn't belong."* (pitch)
+   - *"The sub bass wobbles onto a wrong note."* (pitch)
+   - *"The chord isn't breathing any more — it's cut short."* (timing)
+6. **Cold Signal** — Detroit techno. An **arpeggio** (a chord played one note at a time) climbs
+   and falls over an offbeat bass.
+   - *"One note in the arpeggio has gone bright."* (pitch)
+   - *"The arpeggio is on the wrong instrument."* (wrong instrument)
+   - *"The bass has drifted onto the kick."* (timing)
+7. **Breakbeat Junction** — big beat. The other record that is not four-on-the-floor: the kicks
+   stumble around the beat, and the drums lead the track.
+   - *"A kick in the middle of the break has gone missing."* (wrong drum)
+   - *"The riff hits one wrong note."* (pitch)
+   - *"One bass note is sour."* (pitch)
+   - *"The break has lost its stumble — one gap is too long."* (timing)
+8. **Hardfloor Finale** — peak-time techno, and the fastest record. Offbeat bass, busy hats and a
+   `:square` siren.
+   - *"The offbeat bass isn't on the offbeat any more…"* (timing)
+   - *"The siren hits a sour note."* (pitch)
+   - *"One bass note is wrong."* (pitch)
+   - *"Something heavy snuck into the hats."* (wrong drum)
+
+#### How the repair screen works
+
+The screen shows the four loops as four lanes of falling notes, with the code of one loop beside
+them. The lane the learner is working in is labelled **YOUR LANE**. The same three tabs run along
+the top as in the Studio:
+
+- **I do (Watch)** — listen. **Hear the goal** plays the record as it should sound; **Play this
+  loop** plays it as it is now, bugs and all. Both keep looping until stopped.
+- **We do (Together)** — the first bug. Its value is shown as a blank, `?`, for the learner to
+  fill in.
+- **You do (Your turn)** — the remaining bugs, one at a time. Now the wrong value is left in the
+  code, in red, and the learner replaces it.
+
+On the first two records the learner taps a chip (*"Write with these"*). From *Golden Hour* onward
+they type the value into a row of boxes, one box per character (or one wide box for a long sample
+name), with the chips a tap away.
+
+A right answer turns the line green and marks it *"locked in"*; the **combo** goes up and the
+**crowd** meter rises. A wrong answer is written into the code and simply plays sour: a clue
+appears, the combo resets and the crowd quietens a little. The crowd never empties and the learner
+can try as often as they like. Each repair earns a star, up to three. When every bug is fixed a
+**Take the booth** button appears, which leads to the live set.
+
+Repairs are saved automatically, so an interrupted lesson does not mean listening for the same
+sour note twice. *"Silence the room"* mutes the sound while the notes keep falling.
+
+This stage is the site's debugging curriculum: read, listen, compare against a known-good version,
+change one thing, listen again.
 
 ### 7.2 The Live Set — performing the code
 A set is **48 bars** long. It starts with only the drums running; the other loops are muted.
-On screen: a bar counter, a **crowd hype** meter from 0–100%, a dancing crowd, DJ Loop's
-running commentary, and the note highway. The learner has four controls:
+On screen: a bar counter, a **crowd hype** meter from 0–100%, a dancing crowd, a running
+commentary, and the note highway. The learner has four controls:
 
 - **Mute / unmute each loop** — changes take effect at the start of the next bar.
 - **BPM up and down** in steps of 2, between 118 and 148.
 - **Live code edits** — tap a line, choose a new value; the edit drops in on the next loop,
   exactly as it would in a real `live_loop`.
-- **⏹ End set** at any time.
+- **End set** at any time.
 
 Two things happen during a set:
 - **Crowd requests** appear every eight bars, starting at bar 4: *"Drop the bass! Bring it
-  IN!"*, *"Strip it back — cut the stabs!"*, *"Take it to 132 BPM!"* Meeting a request
+  IN!"*, *"Strip it back — cut the stabs!"*, *"Take it to 130 BPM!"* Meeting a request
   within eight bars gives +15 hype; letting it expire costs 10.
 - **Glitches** strike at bars 10, 24 and 38: one line of a running loop is silently
-  corrupted — a note shifted by one, a sleep halved or doubled, a drum swapped. Hype drains
-  while it persists; fixing it live gains +12 and the message *"Live fix! The floor goes
+  corrupted — a note shifted by one, a sleep made the wrong length, a drum swapped. Hype drains
+  while it persists; fixing it live gains +12 and the message *"Live fix — the floor goes
   wild!"* After a few bars the offending line is highlighted, so nobody is stuck.
 
-Hype also rises for keeping the track full — running three or more loops gains hype each
-bar, one loop holds steady, and muting everything loses hype fast. The lesson embedded in
-the scoring is *arrangement*: build it up, keep parts moving, respond, repair.
+Hype also rises for keeping the track full — running three or more loops gains the most hype
+each bar, two gains a little, one holds steady, and muting everything loses hype fast. The lesson
+embedded in the scoring is *arrangement*: build it up, keep parts moving, respond, repair.
 
 ### 7.3 Results
-The set is scored on **average crowd hype across the bars played**: 70%+ earns a 🥇 gold
-record, 50%+ a 🥈 silver, 30%+ a 🥉 bronze; below that the card reads *"The crowd wants more
-practice…"* with a tip. A set shorter than 16 bars does not earn a record. Records are
+The set is scored on **average crowd hype across the bars played**: 70%+ earns a gold
+record, 50%+ a silver, 30%+ a bronze; below that the card reads *"The crowd wants more
+practice"* with a tip. A set shorter than 16 bars does not earn a record. Records are
 kept as the best ever achieved for that track — replaying can only improve them. From the
-results card the learner can replay, go back to the crate, or **📋 Take this track to Sonic
+results card the learner can replay, go back to the crate, or **Take this track to Sonic
 Pi**.
 
 ### 7.4 Exporting to Sonic Pi
-Anywhere a 📋 button appears — a Your-turn track, a Build Lab loop, a finished live set —
-LoopLab generates genuine Sonic Pi source, complete with `use_bpm`, `live_loop :name do`
+From a Your-turn track, a staged build or a finished live set, the copy button makes LoopLab
+generate genuine Sonic Pi source, complete with `use_bpm`, `live_loop :name do`
 wrappers and indentation, ready to copy into the free desktop application. The map screen
-states this plainly: *"Everything here is real Sonic Pi code — real synth names, real
+states this plainly: *"Everything here is real Sonic Pi — real synth names, real
 sample names, real live loops."*
 
 ---
@@ -322,7 +425,7 @@ work, and no scores in the Studio.** The strongest negative feedback permitted a
 the learning content is of the form *"not quite — have another listen."*
 
 **Wrong answers in the "Together" phase** are answered with a listening hint, shown
-immediately rather than after playback: *"Hmm, not quite the goal track — tap 🎧 Hear the
+immediately rather than after playback: *"Hmm, not quite the goal track — tap Hear the
 goal, then try different chips!"* The learner still hears their own attempt, capped to about
 ten seconds so that a wrong `sleep` value cannot produce a minute of near-silence before
 they are told anything.
@@ -337,20 +440,20 @@ messages:
 - `sample :snare` → *"I don't know `:snare` — did you mean `:sn_dolf`?"*
 - `sleep 0,5` → *"Use a dot for decimals: `sleep 0.5`"*
 - `4 times do` → *"Nearly — put a dot in it: `4.times do`"*
-- `4.times` → *"`4.times` needs `do` on the end: `4.times do`"*
+- `play` on its own → *"`play` needs a note number after it, like `play 60`"*
 - a missing `end` → *"One loop is still open — add `end` on its own line to close it."*
 - an extra `end` → *"There's an extra `end` here — every `end` needs a `.times do` above it."*
-- `live_loop :bass do` typed inside a Build Lab loop → *"You're already inside a loop here —
+- `live_loop :bass do` typed inside a staged build → *"You're already inside a loop here —
   just write the notes, and the game wraps them in the `live_loop` for you."*
 
 Two mechanisms make this possible. A **word map** translates the vocabulary a child actually
 has into the vocabulary Sonic Pi has — *snare, kick, hat, clap, boom, hihat, cymbal* map to
-the real sample names; *bass, acid, lead, buzz, game, chip, bell, pad, chord* map to the
-synths. And an **edit-distance check** catches ordinary typos. A recognised word wins over a
+the real sample names; *bass, acid, lead, buzz, game, chip, bell, pad, chord, keys, stab*
+map to the synths. And an **edit-distance check** catches ordinary typos. A recognised word wins over a
 spelling guess, so the message teaches the real name rather than merely rejecting the input.
 
-**Hints are always available and never penalised.** Every Build Lab stage has one; every
-club track has a full list of them behind the 💡 button.
+**Hints are never penalised.** Every stage of a staged build has one behind a **Hint** button;
+every bug in the Club has a clue that appears by itself after a try that is not right.
 
 ---
 
@@ -360,18 +463,18 @@ club track has a full list of them behind the 💡 button.
 A single device holds up to 40 players. Each has a first name or nickname (16 characters
 max), their own stars, their own records, and their own half-finished work. Switching player
 swaps the entire state, so two children sharing a machine never see each other's progress.
-The map header shows who is playing and offers *"Not you? Switch player."*
+The map shows who is playing and has a **Switch player** button.
 
 ### Autosave
-Stars, records and **work in progress** are saved continuously — a partially built Build Lab
-loop, a partly repaired club track, the stage the learner had reached, and how many times
-they had played it. Returning mid-task produces the message *"Picking up where you left off
-🎧 — your code is just as you had it."* The map shows the true saving status, including an
+Stars, records and **work in progress** are saved continuously — a partially built
+loop, a partly repaired club record, the stage the learner had reached, and how many times
+they had played it. Returning to a staged build produces the message *"Picking up where
+you left off — your code is just as you had it."* The map shows the true saving status, including an
 honest warning if the browser is refusing to store anything.
 
 ### Progress codes (school ↔ home)
 The "My progress" screen shows an eight-character code in the form **`LL-XXXX-XXXX`**. It
-encodes the learner's six level star ratings and six track records into 32 bits, rendered in
+encodes the learner's six level star ratings and eight club records into 35 bits, rendered in
 Crockford base-32 with a checksum. Two consequences matter for learners: the alphabet has no
 I, L, O or U, and confusable characters are corrected on entry, so a code copied by hand off
 a whiteboard still works; and a mistyped character fails the checksum rather than silently
@@ -379,8 +482,12 @@ restoring the wrong progress.
 
 Codes **merge upward only** — entering a code can add stars and better records, never remove
 them. A child who did more at home than at school is not penalised for typing their school
-code in. The instruction on screen is simply: *"✍️ Write this in your book. Type it in at
+code in. The instruction on screen is simply: *"Write this in your book. Type it in at
 home to carry on there."*
+
+Codes written down before December 2026, when the Club had six records, still work. They bring
+back every star, and the medals for *Acid Alley*, *Hardfloor Finale* and *Deep Water* (which took
+the place of *Deep Down*).
 
 There is no cloud sync, no login and no server involved in this — the code *is* the
 transport.
@@ -396,7 +503,7 @@ transport.
 - whether they completed any level **by typing real Sonic Pi** rather than tapping blocks,
 - a table of the six levels with stars and *how they wrote it* ("blocks", "blocks + typing",
   "typed it myself"),
-- a table of the six club tracks with records earned and the same mode column,
+- a table of the eight club tracks with records earned and the same mode column,
 - an **"I can…"** checklist.
 
 The "I can" statements are derived from what was actually completed, not self-reported, so
@@ -436,8 +543,8 @@ Other classroom-facing features:
   projector.
 - A **headphones prompt** on a device's first run: *"This one makes noise. Plug your
   headphones in so you can hear your track — and so everyone else can hear theirs."*
-- A persistent footer note for the commonest classroom problem: *"No sound? Turn the volume
-  up, switch off silent mode, and tap ▶ again."*
+- A note for the commonest classroom problem, shown at the start of a level until its first star
+  is earned: *"No sound? Turn the volume up, switch off silent mode, and tap play again."*
 
 ---
 
@@ -469,6 +576,10 @@ These are stated product positions, not incidental technical facts:
   gets more room, and from large screens up the phase screens split into two columns — what
   you watch (mentor, note highway, goals) beside what you edit — so nobody scrolls between
   making a change and hearing it.
+- **On a phone, the Club's repair screen shows one lane at a time** — the one being repaired —
+  with the code below it.
+- **The lettering is Atkinson Hyperlegible**, a typeface designed to keep similar characters
+  apart, because a learner has to tell `play 45` from `play 46` across a room.
 - **Reduced motion** is respected: with the system setting on, all animation and transition
   is switched off.
 - Interactive controls carry accessible labels; error messages and restore messages are
@@ -488,7 +599,7 @@ These are stated product positions, not incidental technical facts:
   typing, more music.
 - **Concurrency** — several `live_loop`s running side by side and staying in time; the
   distinction between "at the same time" (no `sleep` between lines) and "one after another".
-- **Debugging** — a whole game area built on it: reproduce, isolate (solo a loop), compare
+- **Debugging** — a whole game area built on it: reproduce, isolate (one lane at a time), compare
   against a correct version, change one thing, re-test. Including *live* debugging under
   time pressure in the set.
 - **Syntax and error handling** — real syntax, real errors, but errors phrased as guidance.
@@ -499,16 +610,21 @@ These are stated product positions, not incidental technical facts:
 - **Data representation** — pitch as a number, duration as a number.
 
 **Music**
-- Beat, bar, tempo (BPM) and why dance music lives at 125–140.
+- Beat, bar, tempo (BPM) and why dance music lives at around 120–140.
 - Structure and arrangement: building a track up, stripping it back, responding to a room.
 - Layering: drums, bass, chords/stabs, lead.
-- Timbre: recognising and choosing between six instrument sounds.
-- Genre: house, acid, piano house, oldskool rave, deep house, techno.
-- Ear training: identifying a wrong note, a wrong drum, or wrong timing by listening.
+- Timbre: recognising and choosing between seven instrument sounds.
+- Harmony: chords as notes played together, arpeggios as a chord played one note at a time, and
+  why notes from one scale fit each other.
+- Rhythm: four-on-the-floor compared with two-step and breakbeat.
+- Genre: Chicago house, acid house, piano house, UK garage, deep house, Detroit techno, big beat,
+  peak-time techno.
+- Ear training: identifying a wrong note, a wrong drum, a wrong instrument or wrong timing by
+  listening.
 
 **Mathematics**
 - Decimal fractions in use: 0.25, 0.5, 0.75 and 1 summing to exactly 4.
-- Counting repeats, and multiplication as repetition (4 lines × 3 repeats = 12 events).
+- Counting repeats, and multiplication as repetition (3 notes × 3 repeats = 9 notes).
 - Number line intuition for pitch (bigger number = higher).
 
 ---
@@ -521,32 +637,42 @@ Useful to know, because the site's structure is partly a response to them:
    demo, and by the note highway making time visible.
 2. *"No `sleep` means nothing happens."* Level 4 turns this into a feature: lines with no
    `sleep` between them are how a drum and a note land together.
-3. *"A loop is a kind of speed-up."* Level 2's demo counts the notes: four lines make six
-   notes, and the loop body is what repeats.
+3. *"A loop is a kind of speed-up."* Level 2's demo counts the notes: six lines inside
+   the loop make nine notes, and the loop body is what repeats.
 4. *"Random means broken."* Level 6 names the behaviour — generative music — and asks the
    learner to play it twice deliberately to hear it change.
-5. *"Two loops can't run at once."* Level 5 exists for this, with a beat counter enforcing
-   that both loops are the same length so they lock together.
+5. *"Two loops can't run at once."* Level 5 exists for this. Its demo locks a one-beat
+   loop to a four-beat loop, and in the staged build a beat counter helps the learner make both
+   of their loops exactly four beats long.
 6. *"An error means I failed."* Every parser message offers the corrected line, and the
    blocks are always one tap away.
-7. *"Only the bug lines matter."* Soundcheck checks the whole loop against the correct
-   version, so a stray edit is caught and explained rather than carried into the set.
+7. *"A bug is something the computer tells you about."* In the Club nothing crashes and no error
+   appears; the code runs perfectly and plays the wrong thing. The learner has to hear the fault,
+   then find the line that makes it.
 
 ---
 
 ## 16. Glossary for learners
 
 - **BPM** — beats per minute; how fast the music goes.
-- **Bar** — four beats. Every loop in the Club is one bar long.
+- **Arpeggio** — a chord played one note at a time.
+- **Bar** — four beats. Most loops in the Club are one bar long; a few are two.
 - **Chip / block** — a button that writes a line of code for you.
+- **Chord** — several notes played at the same time. In code, `play` lines with no `sleep`
+  between them.
+- **Combo** — how many right repairs in a row, with no wrong try in between.
+- **Crew** — the six mentors, one for each Studio level.
 - **Crowd hype** — the 0–100% meter in a live set; how much the crowd is enjoying it.
+- **Four-on-the-floor** — a kick drum on every beat of the bar.
 - **Glitch** — a line of code that breaks mid-set and has to be repaired live.
+- **Lane** — one loop's column on the Club's repair screen. The one being repaired is YOUR LANE.
 - **Live loop** — a loop that runs forever on its own, alongside other live loops.
 - **MIDI note number** — the number in `play 60`; 60 is middle C, bigger is higher.
 - **Note highway** — the falling-notes display; each shape is one sound.
-- **Record** — bronze, silver or gold, earned by performing a club track well.
+- **Offbeat** — the gap halfway between two beats.
+- **Record** — a track in the Club's crate. Also the bronze, silver or gold medal earned by
+  performing it well.
 - **Request** — something the crowd asks for during a set, with eight bars to do it.
-- **Soundcheck** — repairing a track's bugs before performing it.
 - **Star** — one per phase of a Studio level; three per level.
 - **Sonic Pi** — the free desktop application that uses this same code language.
 
