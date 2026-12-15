@@ -770,7 +770,8 @@ track** (20).
 
 Each track goes through four steps:
 1. **Make, in Sonic Pi.** **Open Sonic Pi here** shows the real Sonic Pi 5 (its web version,
-   from `sonic-pi.net`) inside the page; it can also open in its own tab. LoopLab cannot see
+   from `sonic-pi.net`) inside the page. Only if it has not loaded after 15 seconds, or the
+   learner taps *"Sonic Pi not loading?"*, does LoopLab offer to open it in its own tab. LoopLab cannot see
    inside it, so the learner selects all their code and copies it. Sonic Pi remembers the last
    code typed on that device, so on a shared machine the learner clears it first.
 2. **Save, and check.** They paste the code into LoopLab, which checks that it reads as a

@@ -69,7 +69,10 @@ check("loads take a session", (hook.match(/classroom\.load\(s\)/g) || []).length
 
 // ---------- 2c. Sonic Pi opens on a press, never by itself ----------
 const frame = fs.readFileSync(path.join(root, "src/tracks/SonicPiFrame.jsx"), "utf8");
-check("the Sonic Pi frame waits for a press", /useState\(false\)/.test(frame) && /\{opened && \(?\s*<iframe|opened \?/.test(frame));
+check(
+  "the Sonic Pi frame waits for a press",
+  /const \[opened, setOpened\] = useState\(false\)/.test(frame) && /\{opened && \(?\s*<iframe|opened \?|if \(!opened\)\s*return/.test(frame) && (frame.match(/<iframe/g) || []).length === 1
+);
 
 // ---------- 3. the header that stops edge injection must stay ----------
 const headersPath = path.join(root, "public", "_headers");

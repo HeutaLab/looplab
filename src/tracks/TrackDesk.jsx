@@ -37,7 +37,7 @@ function useCopy() {
   return [state, copy];
 }
 
-export function TrackDesk({ track, full, onChange, onRemix, onTry, onCert, back }) {
+export function TrackDesk({ track, full, onChange, onRemix, onTry, back }) {
   const read = useMemo(() => readTrack(track.code || ""), [track.code]);
   const counts = read.ready && (!isRemix(track) || remixChange(track).added >= 2);
   const decided = !!track.decision && String(track.why || "").trim().length >= MIN_REASON;
@@ -95,17 +95,6 @@ export function TrackDesk({ track, full, onChange, onRemix, onTry, onCert, back 
           </button>
         ))}
       </div>
-
-      {onCert && (
-        <div className="flex flex-wrap items-center gap-3 p-3" style={{ background: "#2c2a25", border: `1px solid ${C.yellow}` }}>
-          <span className="flex-1 font-semibold" style={{ minWidth: 220 }}>
-            You have finished all four steps.
-          </span>
-          <BigButton color={C.yellow} onClick={onCert}>
-            Open my certificate
-          </BigButton>
-        </div>
-      )}
 
       {/* Hidden, never unmounted: closing it would throw away what they typed
           into Sonic Pi and stop the music mid-loop. */}

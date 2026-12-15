@@ -40,7 +40,6 @@ export function TracksScreen({ tracks, setTracks, records, onCert, certs, onTry,
         onChange={(patch) => change(current.id, patch)}
         onRemix={() => remix(current)}
         onTry={onTry}
-        onCert={certs.artist ? () => onCert("artist") : null}
         back={() => setOpenId(null)}
       />
     );
