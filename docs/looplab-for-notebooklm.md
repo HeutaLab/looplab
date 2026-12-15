@@ -776,13 +776,17 @@ Each track goes through four steps:
    code typed on that device, so on a shared machine the learner clears it first.
 2. **Save, and check.** They paste the code into LoopLab, which checks that it reads as a
    complete track.
-3. **Ask Gemini.** LoopLab gives them prompt cards to copy into Gemini, with their saved code
-   already filled in. *Studio rules* goes first in every new chat: it keeps Gemini to the
-   sounds and commands LoopLab has taught, and makes it mark every changed line. Then *Give
-   me feedback*, which asks for scores out of 5 for beat, notes, shape and code, the best
-   thing, one thing to try next and a question. Other cards plan a new idea, add a bass,
-   finish a melody, remix (a new beat, a new melody, build and drop, ask why) and give a
-   clue without the answer. The learner pastes Gemini's answer back into LoopLab.
+3. **Ask Gemini.** The prompt cards are picture tiles, with the same pictures as the Studio
+   Artists cards. *Give me feedback* comes first and biggest: it asks Gemini for scores out
+   of 5 for beat, notes, shape and code, the best thing, one thing to try next and a
+   question, and tells it not to write any code. The other cards help with code. *Studio
+   rules* goes first in that chat: it keeps Gemini to the sounds and commands LoopLab has
+   taught, and makes it mark every changed line. Then there are cards to plan a new idea, add
+   a bass, finish a melody, remix (a new beat, a new melody, build and drop, ask why) and get
+   a clue without the answer. A card shows one thing at a time: what to do first, the gaps
+   to fill in, one **Copy prompt** button (their saved code goes in by itself) and what to do
+   next. The full prompt is folded away under *See the whole prompt*. The learner pastes
+   Gemini's answer back into LoopLab.
 4. **Decide what to change.** They choose to use Gemini's idea, change it, or say no to it,
    and write why. *"“Gemini said so” is not a reason. What did you hear?"*
 
