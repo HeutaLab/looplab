@@ -281,6 +281,12 @@ export function MapScreen({ stars, records, loaded, persist, playerName, onOpen,
           </span>
         )}
       </div>
+      {/* The teacher pages, asked for on the home screen by Glenn, 15 Dec 2026. */}
+      <div>
+        <a href="/teacher" className="inline-flex items-center text-sm underline" style={{ color: C.dim, minHeight: 44 }}>
+          Teacher settings
+        </a>
+      </div>
     </div>
   );
 }
