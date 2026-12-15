@@ -19,8 +19,8 @@ The teacher can clear one pupil, or delete a class and everything in it.
 
 ## The two outside sites
 
-- **sonic-pi.net**: the real Sonic Pi, shown in a frame on Own Tracks after the
-  pupil presses the button. It is Sam Aaron's site (AGPL). LoopLab shows it and
+- **sonic-pi.net**: the real Sonic Pi, shown in a frame on an Own Tracks track
+  as soon as the pupil starts or opens one. It is Sam Aaron's site (AGPL). LoopLab shows it and
   contains none of its code. It remembers the last code typed on the device.
 - **gemini.google.com**: a link only.
 

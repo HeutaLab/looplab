@@ -26,8 +26,9 @@ const files = [];
 files.push(path.join(root, "index.html"));
 
 const OFFSITE = /\b(?:https?:)?\/\/(?!localhost|127\.0\.0\.1)[a-z0-9-]+(?:\.[a-z0-9-]+)+/gi;
-/* Sonic Pi is a link, and the real editor shown in a frame on Own Tracks, only
-   once the child presses the button that opens it. Gemini is only ever a link. */
+/* Sonic Pi is a link, and the real editor shown in a frame on an Own Tracks
+   track, which only opens when the child presses to start or open one. Gemini
+   is only ever a link. */
 const ALLOWED = [/^https:\/\/sonic-pi\.net/i, /^https:\/\/gemini\.google\.com/i];
 const offenders = [];
 for (const p of files) {
@@ -67,12 +68,16 @@ check("a save stops at once without a class", /const s = sessionRef\.current;\s*
 check("nothing else in the hook saves", (hook.match(/classroom\.save\(/g) || []).length === 1);
 check("loads take a session", (hook.match(/classroom\.load\(s\)/g) || []).length === 1 && (hook.match(/classroom\.load\(/g) || []).length === 1);
 
-// ---------- 2c. Sonic Pi opens on a press, never by itself ----------
-const frame = fs.readFileSync(path.join(root, "src/tracks/SonicPiFrame.jsx"), "utf8");
-check(
-  "the Sonic Pi frame waits for a press",
-  /const \[opened, setOpened\] = useState\(false\)/.test(frame) && /\{opened && \(?\s*<iframe|opened \?|if \(!opened\)\s*return/.test(frame) && (frame.match(/<iframe/g) || []).length === 1
-);
+// ---------- 2c. Sonic Pi shows only on a track the child opened ----------
+/* Since 15 Dec 2026 it loads as the track opens, with no second press. So the
+   frame must live in one place, that place only on the track page, and the
+   track page only on Own Tracks, where a track opens on a press. */
+const rel = (f) => path.relative(root, f);
+const using = (name) => files.filter((f) => new RegExp(`<${name}\\b`).test(fs.readFileSync(f, "utf8"))).map(rel).sort();
+const frames = files.filter((f) => /<iframe\b/.test(fs.readFileSync(f, "utf8"))).map(rel);
+check("the only frame is Sonic Pi's", frames.join() === "src/tracks/SonicPiFrame.jsx", frames.join(" | "));
+check("Sonic Pi shows only on a track page", using("SonicPiFrame").join() === "src/tracks/TrackDesk.jsx", using("SonicPiFrame").join(" | "));
+check("a track page shows only on Own Tracks", using("TrackDesk").join() === "src/tracks/TracksScreen.jsx", using("TrackDesk").join(" | "));
 
 // ---------- 3. the header that stops edge injection must stay ----------
 const headersPath = path.join(root, "public", "_headers");

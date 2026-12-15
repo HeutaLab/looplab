@@ -594,7 +594,7 @@ play, and they differ in what leaves the device.
 - Without a class, progress leaves the device only when a human copies it: a progress code
   written in a book, or a report pasted or saved by the student.
 - **Two outside sites, both only in Own Tracks:** the real Sonic Pi from `sonic-pi.net`
-  (Sam Aaron's, open source), shown in a frame once the child presses the button, and a
+  (Sam Aaron's, open source), shown in a frame as soon as the child starts or opens a track, and a
   link to `gemini.google.com`. A school filter has to allow both.
 
 ---
@@ -769,8 +769,8 @@ Gemini's feedback** (10), **Decide what to do about it, and say why** (20) and *
 track** (20).
 
 Each track goes through four steps:
-1. **Make, in Sonic Pi.** **Open Sonic Pi here** shows the real Sonic Pi 5 (its web version,
-   from `sonic-pi.net`) inside the page. Only if it has not loaded after 15 seconds, or the
+1. **Make, in Sonic Pi.** The real Sonic Pi 5 (its web version, from `sonic-pi.net`) opens
+   inside the page as soon as the learner starts or opens a track. Only if it has not loaded after 15 seconds, or the
    learner taps *"Sonic Pi not loading?"*, does LoopLab offer to open it in its own tab. LoopLab cannot see
    inside it, so the learner selects all their code and copies it. Sonic Pi remembers the last
    code typed on that device, so on a shared machine the learner clears it first.
