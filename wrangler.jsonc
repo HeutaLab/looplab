@@ -15,13 +15,12 @@
     "run_worker_first": ["/api/*"]
   },
 
-  // Class lists, pupils' work and marks. The id is a placeholder until the
-  // database is made: npx wrangler d1 create looplab
+  // Class lists, pupils' work and marks. Made 15 December 2026.
   "d1_databases": [
     {
       "binding": "DB",
       "database_name": "looplab",
-      "database_id": "00000000-0000-0000-0000-000000000000",
+      "database_id": "84583c44-54a5-4ae4-9451-86f082330898",
       "migrations_dir": "migrations"
     }
   ],
