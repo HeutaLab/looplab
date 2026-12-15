@@ -132,6 +132,8 @@ check("no work suggests no marks", Object.values(suggest(emptyWork())).every((n)
 const fb = readFeedback("**LOOPLAB FEEDBACK**\n* **Beat:** 4/5 - The kick is steady.\n- Notes: 3 out of 5 – nice\nShape: 2/5: it starts all at once\n**Code:** 5/5 - tidy\n\nWorks well: the bass, line 12\nTry next: start the drums later,\nthen listen for the gap\nQuestion: what do you hear first?\n\nHope that helps!");
 check("feedback survives bold, bullets and wording", fb.shaped && fb.scores.beat === 4 && fb.scores.notes === 3 && fb.scores.shape === 2 && fb.scores.code === 5, JSON.stringify(fb));
 check("feedback keeps the words", fb.said.beat === "The kick is steady." && fb.said.next === "start the drums later, then listen for the gap" && fb.said.question === "what do you hear first?", JSON.stringify(fb.said));
+const snake = readFeedback("Code: 4/5 - _Three_ `live_loop`s, use_synth :tb303 and :bd_haus. __Tidy__.");
+check("feedback keeps Sonic Pi's underscores", snake.said.code === "Three live_loops, use_synth :tb303 and :bd_haus. Tidy.", JSON.stringify(snake.said));
 check("other text is kept but not scored", !readFeedback("Great track!").shaped && !readFeedback("").shaped);
 for (const c of CARDS) {
   const gaps = partsOf(c.prompt).filter((p) => p.gap !== undefined);

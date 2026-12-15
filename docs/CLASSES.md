@@ -32,6 +32,17 @@ A school filter has to allow both.
 Tracks 80 (`src/state/score.js`). Suggested marks are in `src/state/assess.js`.
 Nothing stores a total or a suggested mark: both are worked out from the work.
 
+## Trying it as a pupil
+
+Teacher pages, **Try it as a pupil**: makes a class called "Test pupils" with
+Alex (nothing done), Sam (Studio and Club done, Own Tracks open and empty) and
+Noor (everything done, Own Tracks included). **Play as** signs this device in as
+that pupil and opens the game; Teacher settings at the bottom of the home screen
+comes back. **Put all three back** remakes their work. The work comes from
+`src/teacher/demo.js`, which `test/seed-finished-pupil.mjs` also uses. The class
+code word is random, so no child can guess it, and "test" keeps the class out of
+the Creance marks file.
+
 ## Creance
 
 Same route as the Year 4 game maker: two CSV files, made on the teacher pages

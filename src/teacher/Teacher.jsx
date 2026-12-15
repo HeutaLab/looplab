@@ -1,11 +1,12 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { teacherApi } from "../state/classroom.js";
+import { classroom, teacherApi } from "../state/classroom.js";
 import { C } from "../theme.js";
 import { BigButton } from "../ui/controls.jsx";
 import { ClassView } from "./ClassView.jsx";
 import { CreanceView } from "./CreanceView.jsx";
 import { PupilView } from "./PupilView.jsx";
 import { SetUp } from "./SetUp.jsx";
+import { TryView } from "./TryView.jsx";
 import { rowOf } from "./rows.js";
 import "./teacher.css";
 
@@ -27,7 +28,7 @@ const remember = (v) => {
 export default function Teacher() {
   const [password, setPassword] = useState(remembered);
   const [classes, setClasses] = useState(null);
-  const [view, setView] = useState("class"); // class | creance | setup
+  const [view, setView] = useState("class"); // class | try | creance | setup
   const [classId, setClassId] = useState(null);
   const [data, setData] = useState(null);
   const [pupilId, setPupilId] = useState(null);
@@ -132,6 +133,9 @@ export default function Teacher() {
               {c.name}
             </button>
           ))}
+          <button aria-current={view === "try" ? "page" : undefined} onClick={() => setView("try")}>
+            Try it as a pupil
+          </button>
           <button aria-current={view === "creance" ? "page" : undefined} onClick={() => setView("creance")}>
             Creance
           </button>
@@ -164,6 +168,18 @@ export default function Teacher() {
         {view === "setup" ? (
           <SetUp
             api={api}
+            classes={classes}
+            reload={loadClasses}
+            onOpen={(id) => {
+              setClassId(id);
+              setPupilId(null);
+              setView("class");
+            }}
+          />
+        ) : view === "try" ? (
+          <TryView
+            api={api}
+            save={classroom.save}
             classes={classes}
             reload={loadClasses}
             onOpen={(id) => {

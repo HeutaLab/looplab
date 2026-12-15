@@ -19,7 +19,9 @@ const SAID = [
 export const FEEDBACK_PARTS = SCORED;
 
 export function readFeedback(text) {
-  const rows = String(text ?? "").replace(/[*_#`>]/g, "").split("\n").map((r) => r.replace(/^\s*(?:[-•]|\d+[.)])\s*/, "").trim());
+  /* Markdown marks go, but an underscore inside a word is Sonic Pi's own
+     (live_loop, use_synth, :bd_haus), so only one at the edge of a word does. */
+  const rows = String(text ?? "").replace(/[*#`>]/g, "").replace(/(^|\W)_+|_+(?=\W|$)/gm, "$1").split("\n").map((r) => r.replace(/^\s*(?:[-•]|\d+[.)])\s*/, "").trim());
   const all = [...SCORED, ...SAID];
   const found = {};
   let last = null;

@@ -806,6 +806,12 @@ sixty first names, each with its own code word.
   criteria the rule is the same: Developing means the level is started, Secure means it is
   finished including the part with no help, and Mastered means the learner then used it in a
   track of their own.
+- **Try it as a pupil:** three test pupils in a class of their own — Alex, who has done
+  nothing yet; Sam, who has finished the Studio and the Club; and Noor, who has finished Own
+  Tracks too. **Play as** opens the game signed in as one of them, so a teacher can see the
+  start, the end of the game and Sonic Pi inside Own Tracks for themselves. A button puts all
+  three back as they were. The home screen has a **Teacher settings** link at the bottom
+  that leads back to these pages.
 - **Creance:** class lists can be filled from Creance, and the marks go to Creance as a file
   the teacher uploads there.
 
