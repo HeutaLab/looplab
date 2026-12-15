@@ -30,11 +30,16 @@ const OFFSITE = /\b(?:https?:)?\/\/(?!localhost|127\.0\.0\.1)[a-z0-9-]+(?:\.[a-z
    track, which only opens when the child presses to start or open one. Gemini
    is only ever a link. */
 const ALLOWED = [/^https:\/\/sonic-pi\.net/i, /^https:\/\/gemini\.google\.com/i];
+/* Creance is the teacher's own assessment app. It shows in a frame on the
+   teacher pages' Creance tab only, and only after the teacher presses to open
+   it. No child's page ever loads it. */
+const CREANCE_FILE = path.join("src", "teacher", "CreanceView.jsx");
 const offenders = [];
 for (const p of files) {
   const src = fs.readFileSync(p, "utf8");
   for (const m of src.match(OFFSITE) || []) {
     if (ALLOWED.some((a) => a.test(m))) continue;
+    if (path.relative(root, p) === CREANCE_FILE && /^https:\/\/creance\.heutalab\.com$/i.test(m)) continue;
     offenders.push(`${path.relative(root, p)}: ${m}`);
   }
 }
@@ -75,7 +80,15 @@ check("loads take a session", (hook.match(/classroom\.load\(s\)/g) || []).length
 const rel = (f) => path.relative(root, f);
 const using = (name) => files.filter((f) => new RegExp(`<${name}\\b`).test(fs.readFileSync(f, "utf8"))).map(rel).sort();
 const frames = files.filter((f) => /<iframe\b/.test(fs.readFileSync(f, "utf8"))).map(rel);
-check("the only frame is Sonic Pi's", frames.join() === "src/tracks/SonicPiFrame.jsx", frames.join(" | "));
+check("the only frames are Sonic Pi's and the teacher's Creance", frames.sort().join() === [CREANCE_FILE, "src/tracks/SonicPiFrame.jsx"].join(), frames.join(" | "));
+
+// ---------- 2d. Creance opens only when the teacher asks, and hears only Creance ----------
+const creance = fs.readFileSync(path.join(root, CREANCE_FILE), "utf8");
+check("Creance's frame waits for the teacher's press", /\{open && \(\s*<>[\s\S]*?<iframe\b/.test(creance) && (creance.match(/<iframe\b/g) || []).length === 1);
+check("marks go to Creance's address only", /postMessage\([\s\S]*?,\s*CREANCE_ORIGIN\)/.test(creance) && !/postMessage\([^)]*["']\*["']\)/.test(creance));
+check("only Creance's own frame is listened to", /e\.origin !== CREANCE_ORIGIN \|\| e\.source !== frame\.current\?\.contentWindow/.test(creance));
+const anyPost = files.filter((f) => rel(f) !== CREANCE_FILE && /\.postMessage\(/.test(fs.readFileSync(f, "utf8"))).map(rel);
+check("nothing else posts messages out of a page", anyPost.length === 0, anyPost.join(" | "));
 check("Sonic Pi shows only on a track page", using("SonicPiFrame").join() === "src/tracks/TrackDesk.jsx", using("SonicPiFrame").join(" | "));
 check("a track page shows only on Own Tracks", using("TrackDesk").join() === "src/tracks/TracksScreen.jsx", using("TrackDesk").join(" | "));
 
@@ -86,6 +99,8 @@ if (fs.existsSync(headersPath)) {
   const h = fs.readFileSync(headersPath, "utf8");
   check("HTML responses carry no-transform", /\/\*[\s\S]*?Cache-Control:[^\n]*no-transform/.test(h), "the analytics beacon comes back without it");
   check("the reason is written down", /analytics|beacon/i.test(h));
+  check("the teacher pages drop the Sonic Pi headers, so Creance can show", /\/teacher\n\s+! Cross-Origin-Opener-Policy\n\s+! Cross-Origin-Embedder-Policy/.test(h) && /\/teacher\/\n\s+! Cross-Origin-Opener-Policy\n\s+! Cross-Origin-Embedder-Policy/.test(h));
+  check("everywhere else keeps them", /\/\*\n(?:\s+[^\n]*\n)*?\s+Cross-Origin-Embedder-Policy: require-corp/.test(h));
 }
 
 // ---------- 4. and it must survive the build ----------

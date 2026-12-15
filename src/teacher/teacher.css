@@ -104,3 +104,4 @@
 .teacher .t-text { max-width: 72ch; }
 .teacher ol.t-text { list-style: decimal; padding-left: 22px; display: flex; flex-direction: column; gap: 4px; }
 .teacher section + section { margin-top: 8px; }
+.teacher .t-creance { width: 100%; height: min(85vh, 900px); min-height: 560px; border: 1px solid #485158; background: #f7f5ef; }

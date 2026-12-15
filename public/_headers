@@ -20,6 +20,18 @@
   Cross-Origin-Opener-Policy: same-origin
   Cross-Origin-Embedder-Policy: require-corp
 
+# The teacher pages can show Creance in a frame (the Creance tab). A page with
+# Cross-Origin-Embedder-Policy will not show a frame that does not send it
+# too, and Creance does not, so the teacher pages drop it, and the Opener
+# line with it: the two only matter together, for Sonic Pi, which never shows
+# on these pages. "! " removes a header the /* rule set.
+/teacher
+  ! Cross-Origin-Opener-Policy
+  ! Cross-Origin-Embedder-Policy
+/teacher/
+  ! Cross-Origin-Opener-Policy
+  ! Cross-Origin-Embedder-Policy
+
 # Hashed filenames, so these can be cached hard — still no-transform.
 /assets/*
   Cache-Control: public, max-age=31536000, immutable, no-transform
