@@ -2,7 +2,8 @@
 
 *A source document describing what LoopLab is, what it teaches, how it teaches it, and
 how a learner or a teacher moves through it. Everything here describes the site as it
-actually is, and was last checked against the live app on 14 December 2026.*
+actually is, and was last checked against the live app on 15 December 2026, the day
+class sign-in, Own Tracks and the teacher pages went live.*
 
 ---
 
@@ -16,11 +17,15 @@ at a time. **The Club** is a performance area where the learner takes eight orig
 tracks, debugs them by ear, and then performs them live to an animated crowd, editing the
 code while it is playing. Nothing the learner writes is thrown away: any track can be
 copied out as plain Sonic Pi source and pasted into the real application. The strapline
-on the front screen is *"Learn to code music — then DJ the club."*
+on the front screen is *"Learn to code music — then DJ the club."* After the Club comes a
+third part, **Own Tracks**, where the learner writes a track of their own in the real Sonic
+Pi, gets feedback on it from Gemini, decides what to change, and remixes it (§18).
 
-The site is a single-page web app. It runs entirely in the browser, has no accounts, makes
-no network calls after the page loads, and works offline. It deploys as a static site to
-`looplab.heutalab.com`.
+The site is a single-page web app at `looplab.heutalab.com`. Played on its own, it runs
+entirely in the browser, has no accounts, makes no network calls after the page loads, and
+works offline. A class can instead sign in with a code word from their teacher. Their work
+is then saved to LoopLab's own class server, so it follows them to any device and the
+teacher can see it (§18).
 
 ---
 
@@ -38,7 +43,8 @@ no network calls after the page loads, and works offline. It deploys as a static
 
 The design consequence of serving both settings is that everything is local and portable:
 a child can start at school and carry their progress home by writing an eight-character
-code in their exercise book.
+code in their exercise book. A child signed in with a class does not need the code: their
+work follows them (§18).
 
 ---
 
@@ -100,7 +106,8 @@ four beats, with a live beat counter on screen.
 The learner sees a small number of screens:
 
 1. **"Who's playing?"** — a list of players on this device. On a fresh device this is the
-   first thing shown; the learner types a first name or nickname.
+   first thing shown. The learner either taps **Join my class** (§18) or **Play without a
+   class** and types a first name or nickname.
 2. **The Map** — the home screen. It shows the LoopLab title, a greeting from DJ Loop, the
    six Studio levels as a crew of six characters with star ratings and locks, and the
    entrance to The Club. It also carries the save indicator and buttons for "My progress" and
@@ -110,6 +117,9 @@ The learner sees a small number of screens:
 5. **The record screen** — repairing the record, then the live set, then a results card.
 6. **My progress** — the report, the progress code, and the code-entry box.
 7. **The Teacher panel** — hidden; see §11.
+8. **Own Tracks** — the last stage, after the Club; see §18.
+9. **The teacher pages** at `looplab.heutalab.com/teacher` — for the teacher, not the
+   learner; see §18.
 
 ### The crew
 
@@ -489,8 +499,8 @@ Codes written down before December 2026, when the Club had six records, still wo
 back every star, and the medals for *Acid Alley*, *Hardfloor Finale* and *Deep Water* (which took
 the place of *Deep Down*).
 
-There is no cloud sync, no login and no server involved in this — the code *is* the
-transport.
+For a child playing without a class there is no cloud sync, no login and no server involved
+in this — the code *is* the transport. A child signed in with a class does not need it (§18).
 
 ---
 
@@ -550,22 +560,42 @@ Other classroom-facing features:
 
 ## 12. Privacy, safeguarding and offline use
 
-These are stated product positions, not incidental technical facts:
+These are stated product positions, not incidental technical facts. There are two ways to
+play, and they differ in what leaves the device.
 
+**Without a class:**
 - **No accounts, no login, no email address.** A first name typed on the device is the only
   personal data, and it never leaves that device.
-- **No network calls after the page loads.** No telemetry, no analytics, no cloud sync, no
-  API. The deployment even suppresses the hosting platform's automatic analytics injection
-  so that no beacon reaches a child's browser.
+- **No network calls after the page loads.** No cloud sync, no API.
+
+**With a class** (§18):
+- **No pupil accounts or passwords.** A child picks their class, types the code word the
+  teacher wrote on the board, and taps their first name.
+- **What is kept on LoopLab's class server:** class names and code words, first names (with
+  a last-name initial where two in a class match) and optional nicknames, and each child's
+  LoopLab work — stars, medals, certificates, time spent, tries, wrong tries, their own
+  tracks, the Gemini feedback they paste back and their decision about it — with the
+  teacher's marks and private notes.
+- **What is never kept:** surnames, emails, ages, photos, pupil passwords, anything typed in
+  the Sonic Pi frame until the child pastes it into LoopLab, and anything typed into Gemini.
+- The teacher can clear one child's work, or delete a class and everything in it.
+
+**Either way:**
+- **No telemetry and no analytics.** The deployment even suppresses the hosting platform's
+  automatic analytics injection so that no beacon reaches a child's browser.
 - **No chat, no user-to-user sharing, no leaderboards, no public profiles.** Children cannot
   contact each other through LoopLab, because there is nothing to contact through.
-- **Works offline** once loaded.
+- **Works offline** once loaded, except Own Tracks, which needs the internet for Sonic Pi
+  and Gemini. A class's saves wait on the device until the connection is back.
 - **All audio is synthesised in the browser** — there are no audio files to download, and
   the drums are generated, not sampled recordings.
 - **All musical content is original**, composed for the game in recognisable genres. There
   are no copyrighted melodies, samples or riffs.
-- Progress leaves the device only when a human copies it: a progress code written in a book,
-  or a report pasted or saved by the student.
+- Without a class, progress leaves the device only when a human copies it: a progress code
+  written in a book, or a report pasted or saved by the student.
+- **Two outside sites, both only in Own Tracks:** the real Sonic Pi from `sonic-pi.net`
+  (Sam Aaron's, open source), shown in a frame once the child presses the button, and a
+  link to `gemini.google.com`. A school filter has to allow both.
 
 ---
 
@@ -682,8 +712,10 @@ Useful to know, because the site's structure is partly a response to them:
 
 Stated plainly, because it shapes how the site should be taught and described:
 
-- It does not have accounts, logins, profiles in the cloud, or password recovery.
-- It does not collect, transmit or store anything off the device — including no analytics.
+- It does not have pupil accounts, pupil passwords, profiles in the cloud, or password
+  recovery. A class signs in with a code word and a first name.
+- Without a class it does not collect, transmit or store anything off the device. With a
+  class it keeps only what §12 lists, on LoopLab's own server. Neither way has analytics.
 - It does not let children message, share with, or see each other.
 - It does not have leaderboards or class rankings.
 - It does not put a timer on any learning content, and there is nothing to lose or fail in
@@ -692,6 +724,88 @@ Stated plainly, because it shapes how the site should be taught and described:
   unlock, and explicitly *"no wrong answers."*
 - It does not teach a simplified or invented language that would have to be unlearned.
 - It does not require Sonic Pi to be installed, and does not require an internet connection
-  after the first load.
-- It does not include built-in lesson plans, worksheets or a printable command reference —
-  the in-app report is the teacher-facing artefact that exists today.
+  after the first load, until Own Tracks.
+- It does not include built-in lesson plans, worksheets or a printable command reference.
+  The teacher-facing parts are the in-app report and, for a class, the teacher pages.
+
+---
+
+## 18. Classes, Own Tracks and the teacher pages
+
+*Added 15 December 2026.*
+
+### Signing in with a class
+On "Who's playing?", **Join my class** asks the learner to pick their class from a list and
+type the code word from the board, then shows the first names on that class list to tap. DJ
+Loop says: *"Pick your class and type the code word from the board. Your stars, medals and
+tracks are saved for you on any device, and your teacher can see them."* The map then shows
+*"Saved to your class"*, or, with no connection, *"No internet: saved on this device, and sent
+when it is back"*. A wrong code word gets *"That class code is not right. Check the word on the
+board."* and a name not on the list gets *"That name is not on your class list. Ask your
+teacher."* If the same child works on two devices, the two copies are merged rather than one
+overwriting the other.
+
+### Score and certificates
+Every learner, with a class or without, has a **score out of 500** on the map: 10 for each
+Studio star (180 in all), 10, 20 or 30 for a bronze, silver or gold medal on each Club record
+(240), and 80 for Own Tracks. Nothing stores the total; it is worked out from the work each
+time, so it cannot disagree with it.
+
+There are **eight certificates**: one for each Studio level (three stars), one for the Club
+(a medal on all eight records: *"I can find the bugs in eight dance tracks by ear, fix the
+code and play every one live"*) and one for Own Tracks (all four steps: *"I can make my own
+track in Sonic Pi, use feedback on it, and decide for myself what to change"*). Each is a
+picture, A4 landscape, dark ink on a light sheet so a class set does not empty the printer.
+
+### Own Tracks
+Own Tracks opens once the learner has a medal on all eight Club records, or earlier if the
+teacher switches it on for the class. Until then the map says *"Win a medal on all 8 Club
+records to open it."* Echo & BPM introduces it: *"Now you make the music. Write a track in the
+real Sonic Pi, save it here, get feedback from Gemini, then decide what to change. You are the
+artist. Gemini has never heard your track."*
+
+Four things earn its 80 points: **Make your own track in Sonic Pi** (30), **Bring back
+Gemini's feedback** (10), **Decide what to do about it, and say why** (20) and **Remix your
+track** (20).
+
+Each track goes through four steps:
+1. **Make, in Sonic Pi.** **Open Sonic Pi here** shows the real Sonic Pi 5 (its web version,
+   from `sonic-pi.net`) inside the page; it can also open in its own tab. LoopLab cannot see
+   inside it, so the learner selects all their code and copies it. Sonic Pi remembers the last
+   code typed on that device, so on a shared machine the learner clears it first.
+2. **Save, and check.** They paste the code into LoopLab, which checks that it reads as a
+   complete track.
+3. **Ask Gemini.** LoopLab gives them prompt cards to copy into Gemini, with their saved code
+   already filled in. *Studio rules* goes first in every new chat: it keeps Gemini to the
+   sounds and commands LoopLab has taught, and makes it mark every changed line. Then *Give
+   me feedback*, which asks for scores out of 5 for beat, notes, shape and code, the best
+   thing, one thing to try next and a question. Other cards plan a new idea, add a bass,
+   finish a melody, remix (a new beat, a new melody, build and drop, ask why) and give a
+   clue without the answer. The learner pastes Gemini's answer back into LoopLab.
+4. **Decide what to change.** They choose to use Gemini's idea, change it, or say no to it,
+   and write why. *"“Gemini said so” is not a reason. What did you hear?"*
+
+A **remix** can start from one of their own tracks or from any Club record they have won.
+
+### The teacher pages
+At `looplab.heutalab.com/teacher`, behind one teacher password that is set on the server (not
+the four-digit PIN of §11, which still works on each device). Up to twelve classes of up to
+sixty first names, each with its own code word.
+
+- **A class:** how many pupils have reached each stage, and a row per pupil with where they
+  are now, their Studio stars, Club medals and Own Tracks steps, their score, certificates,
+  minutes and when they last saved. A class link can be copied for the board.
+- **A pupil:** their own tracks with Gemini's feedback and their decision and reason; the
+  Studio and Club tables with minutes, tries, wrong tries and first and last dates; a private
+  note the pupil never sees; renaming; and clearing all their work.
+- **Nine success criteria,** each with a mark suggested from the work — Not started,
+  Developing, Secure or Mastered — that the teacher can change: use `play` and `sleep` to make
+  a tune; repeat music with a loop; build a beat with `sample`; choose an instrument with
+  `use_synth`; run two `live_loop`s together; use `choose` or `rrand`; find and fix a bug by
+  listening; make a track in Sonic Pi; use feedback to improve a track. For the six Studio
+  criteria the rule is the same: Developing means the level is started, Secure means it is
+  finished including the part with no help, and Mastered means the learner then used it in a
+  track of their own.
+- **Creance:** class lists can be filled from Creance, and the marks go to Creance as a file
+  the teacher uploads there.
+
