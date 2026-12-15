@@ -783,10 +783,12 @@ Each track goes through four steps:
    rules* goes first in that chat: it keeps Gemini to the sounds and commands LoopLab has
    taught, and makes it mark every changed line. Then there are cards to plan a new idea, add
    a bass, finish a melody, remix (a new beat, a new melody, build and drop, ask why) and get
-   a clue without the answer. A card shows one thing at a time: what to do first, the gaps
-   to fill in, one **Copy prompt** button (their saved code goes in by itself) and what to do
-   next. The full prompt is folded away under *See the whole prompt*. The learner pastes
-   Gemini's answer back into LoopLab.
+   a clue without the answer. A card is a row of numbered, coloured steps to follow left to
+   right, all on one screen: **First** (or **Listen**), **Fill in** the gaps, **Ask Gemini**
+   (1. Copy prompt, with their saved code already in it; 2. Open Gemini, paste and send) and
+   **Then**. The step to do now is lit and a finished step gets a tick. The full prompt stays
+   out of sight unless they press *See the whole prompt*. The learner pastes Gemini's answer
+   back into LoopLab.
 4. **Decide what to change.** They choose to use Gemini's idea, change it, or say no to it,
    and write why. *"“Gemini said so” is not a reason. What did you hear?"*
 

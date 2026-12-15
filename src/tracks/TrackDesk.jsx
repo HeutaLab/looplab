@@ -26,13 +26,15 @@ const Said = ({ children }) =>
 function useCopy() {
   const [state, setState] = useState(null);
   const copy = async (text) => {
+    let ok = true;
     try {
       await navigator.clipboard.writeText(text);
-      setState("yes");
     } catch (e) {
-      setState("no");
+      ok = false;
     }
+    setState(ok ? "yes" : "no");
     setTimeout(() => setState(null), 4000);
+    return ok;
   };
   return [state, copy];
 }
@@ -249,26 +251,37 @@ function SaveStep({ track, read, counts, onChange, onTry, onNext }) {
 }
 
 /* The Gemini cards, the way the Studio Artists cards work for 10 and 11 year
-   olds (Glenn, 15 Dec 2026): pictures to pick from, then one card at a time
-   with only the blanks to fill in. The long prompt stays folded away; the
-   copy button carries it. Pictures are the Studio Artists card art, in
-   public/cards/ under each card's id. */
+   olds: pictures to pick from, then one card at a time.
+
+   A card is a row of numbered, coloured steps a child follows left to right
+   (Glenn, 15 Dec 2026: "it needs some kind of order for children to follow",
+   no scrolling, bigger text). The step to do now is lit; a done step gets a
+   tick. Nothing is locked, so a child who knows what they are doing is not
+   held up. The long prompt stays out of sight; the copy button carries it.
+   Pictures are the Studio Artists card art, in public/cards/ by card id. */
 const art = (c) => `/cards/${c.id}.webp`;
 const Pic = ({ card, size }) => (
-  <img src={art(card)} alt="" width="480" height="480" loading="lazy" decoding="async" className="block shrink-0" style={{ width: size, height: "auto", aspectRatio: "1", objectFit: "cover", border: `1px solid ${C.line}` }} />
+  <img src={art(card)} alt="" width="480" height="480" loading="lazy" decoding="async" className="block shrink-0" style={{ width: size, height: "auto", aspectRatio: "1", objectFit: "cover", border: `1px solid ${C.line}`, borderRadius: 6 }} />
 );
+const STEP_COLOURS = [C.pink, C.orange, C.yellow, C.aqua];
 
-/* Only the lines with a blank in them, each drawn with its blanks as boxes. */
-function gapLines(parts) {
-  const lines = [[]];
-  for (const p of parts) {
-    if (p.text === undefined) lines[lines.length - 1].push(p);
-    else p.text.split("\n").forEach((t, i) => {
-      if (i) lines.push([]);
-      if (t) lines[lines.length - 1].push({ text: t });
-    });
-  }
-  return lines.filter((l) => l.some((p) => p.gap !== undefined));
+/* Each blank in the prompt, as a short question: the last sentence before it
+   on its line ("Use the synth"), and a short word after it ("BPM"). */
+function gapQuestions(parts) {
+  const out = [];
+  let before = "";
+  parts.forEach((p, i) => {
+    if (p.code) before = "";
+    else if (p.text !== undefined) before = p.text.split("\n").pop();
+    else {
+      const next = parts[i + 1]?.text?.split("\n")[0] || "";
+      const said = (before.split(/(?<=[.!?])\s+/).pop() || "").trim().replace(/[:,]$/, "");
+      const label = said.charAt(0).toUpperCase() + said.slice(1);
+      out.push({ gap: p.gap, example: p.example, label: label || "Fill this in", after: next.trim().length <= 8 && /[a-z]/i.test(next) ? next.trim() : "" });
+      before = "";
+    }
+  });
+  return out;
 }
 
 function AskStep({ code, onNext }) {
@@ -278,156 +291,232 @@ function AskStep({ code, onNext }) {
   return card ? (
     <AskCard key={card.id} card={card} code={code} mine={gaps[card.id] || {}} onGaps={(m) => setGaps({ ...gaps, [card.id]: m })} onBack={() => setId(null)} onNext={onNext} />
   ) : (
-    <AskCards onPick={(c) => { setId(c); window.scrollTo(0, 0); }} />
+    <AskCards onPick={(c) => setId(c)} />
   );
 }
 
 function AskCards({ onPick }) {
   const [main, ...more] = CARDS;
-  const groups = [...new Set(more.map((c) => c.group))];
   return (
-    <div className="flex flex-col gap-5">
-      <button onClick={() => onPick(main.id)} className="flex items-center gap-4 p-3 text-left" style={{ background: C.panel, border: `2px solid ${C.yellow}` }}>
-        <Pic card={main} size="clamp(96px, 24vw, 150px)" />
-        <span className="flex flex-col gap-1">
-          <span className="text-xs font-bold uppercase" style={{ color: C.yellow, letterSpacing: "0.14em" }}>
+    <div className="flex flex-col gap-4">
+      <button onClick={() => onPick(main.id)} className="flex items-center gap-5 p-4 text-left" style={{ background: C.panel, border: `2px solid ${C.yellow}`, borderRadius: 8 }}>
+        <Pic card={main} size="clamp(88px, 14vw, 128px)" />
+        <span className="flex min-w-0 flex-col gap-1">
+          <span className="text-sm font-bold uppercase" style={{ color: C.yellow, letterSpacing: "0.12em" }}>
             Start with this one
           </span>
-          <span className="text-xl font-bold">{main.name}</span>
-          <span className="text-sm" style={{ color: C.dim }}>
+          <span className="text-2xl font-bold md:text-3xl">{main.name}</span>
+          <span className="text-base" style={{ color: C.dim }}>
             Gemini reads your code and scores your track.
           </span>
         </span>
       </button>
-      <div className="flex flex-col gap-1">
-        <h2 className="text-base">More cards</h2>
-        <p className="text-sm" style={{ color: C.dim }}>
-          For help with your code. Send Studio rules first, then the card, in the same Gemini chat.
+      <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
+        <h2 className="text-xl">More cards</h2>
+        <p className="text-base" style={{ color: C.dim }}>
+          For help with your code. Send <strong style={{ color: C.ink }}>Studio rules</strong> first, in the same Gemini chat.
         </p>
       </div>
-      {groups.map((g) => (
-        <section key={g} className="flex flex-col gap-2">
-          <h3 className="text-sm" style={{ color: C.dim }}>
-            {g}
-          </h3>
-          <div className="grid gap-3" style={{ gridTemplateColumns: "repeat(auto-fill, minmax(min(130px, 40vw), 1fr))" }}>
-            {more
-              .filter((c) => c.group === g)
-              .map((c) => (
-                <button key={c.id} onClick={() => onPick(c.id)} className="flex flex-col gap-2 p-2 text-left" style={{ background: C.panel, border: `1px solid ${C.line}` }}>
-                  <Pic card={c} size="100%" />
-                  <span className="px-1 pb-1 font-semibold">{c.name}</span>
-                </button>
-              ))}
-          </div>
-        </section>
-      ))}
+      <div className="grid gap-3" style={{ gridTemplateColumns: "repeat(auto-fill, minmax(min(112px, 27vw), 1fr))" }}>
+        {more.map((c) => (
+          <button key={c.id} onClick={() => onPick(c.id)} className="flex flex-col gap-1.5 p-2 text-left" style={{ background: C.panel, border: `1px solid ${C.line}`, borderRadius: 8 }}>
+            <Pic card={c} size="100%" />
+            <span className="px-0.5 text-base font-bold leading-tight">{c.name}</span>
+            <span className="px-0.5 text-xs" style={{ color: C.dim }}>
+              {c.group}
+            </span>
+          </button>
+        ))}
+      </div>
     </div>
   );
 }
 
-/* One numbered part of a card. Outside AskCard, so typing in a gap does not
-   rebuild the boxes and lose the cursor. */
-const Step = ({ n, title, children }) => (
-  <section className="flex flex-col gap-2">
-    <h3 className="text-base">
-      <span style={{ color: C.pink }}>{n}.</span> {title}
-    </h3>
-    {children}
-  </section>
-);
+/* A big pill button that fills its step, so the buttons line up across. */
+function Go({ colour, onClick, href, disabled, children }) {
+  const style = { minHeight: 52, borderRadius: 4, /* the Studio Edition squares every button; the link matches */ background: disabled ? "transparent" : colour, border: `2px solid ${disabled ? C.line : colour}`, color: disabled ? C.dim : C.bg };
+  const cls = "inline-flex w-full items-center justify-center px-4 text-center text-base font-bold";
+  return href ? (
+    <a href={href} target="_blank" rel="noreferrer" onClick={onClick} className={cls} style={{ ...style, textDecoration: "none" }}>
+      {children}
+    </a>
+  ) : (
+    <button onClick={onClick} disabled={disabled} className={cls} style={style}>
+      {children}
+    </button>
+  );
+}
+
+function StepBox({ n, title, colour, state, children }) {
+  const now = state === "now";
+  return (
+    <section
+      aria-current={now ? "step" : undefined}
+      className="flex min-w-0 flex-col gap-3 p-4"
+      style={{ background: C.panel, border: `2px solid ${now ? colour : C.line}`, boxShadow: now ? `0 0 0 4px ${colour}33` : "none", borderRadius: 10, opacity: state === "later" ? 0.62 : 1 }}
+    >
+      <div className="flex items-center gap-3">
+        <span aria-hidden="true" className="grid shrink-0 place-items-center text-xl font-bold" style={{ width: 44, height: 44, borderRadius: 999, background: state === "done" ? C.green : colour, color: C.bg }}>
+          {state === "done" ? "✓" : n}
+        </span>
+        <h3 className="text-xl leading-tight">
+          <span className="sr-only">Step {n}{state === "done" ? ", done" : ""}: </span>
+          {title}
+        </h3>
+      </div>
+      <div className="flex flex-1 flex-col gap-3 text-base" style={{ lineHeight: 1.5 }}>
+        {children}
+      </div>
+    </section>
+  );
+}
 
 function AskCard({ card, code, mine, onGaps, onBack, onNext }) {
   const [copied, copy] = useCopy();
+  const [listened, setListened] = useState(false);
+  const [didCopy, setDidCopy] = useState(false);
+  const [opened, setOpened] = useState(false);
+  const [whole, setWhole] = useState(false);
   const parts = partsOf(card.prompt);
-  const lines = gapLines(parts);
+  const questions = gapQuestions(parts);
   const needsCode = parts.some((p) => p.code);
-  const empty = parts.filter((p) => p.gap !== undefined && !(mine[p.gap] || "").trim()).length;
-  let n = 1;
+  const filled = questions.every((q) => (mine[q.gap] || "").trim());
+  const text = fillPrompt(card.prompt, mine, code);
+  const doCopy = async () => {
+    const ok = await copy(text);
+    if (ok) setDidCopy(true);
+    else setWhole(true);
+  };
+  const last = card.id === "feedback";
+
+  const steps = [
+    {
+      title: last ? "Listen" : "First",
+      done: listened,
+      body: (
+        <>
+          <p>{card.first}</p>
+          <div className="mt-auto">
+            <Go colour={STEP_COLOURS[0]} onClick={() => setListened(true)}>
+              {listened ? "Done" : "I've done it"}
+            </Go>
+          </div>
+        </>
+      ),
+    },
+    questions.length > 0 && {
+      title: "Fill in",
+      done: filled,
+      body: questions.map((q) => (
+        <label key={q.gap} className="flex flex-col gap-1 font-semibold">
+          <span>{q.label}</span>
+          <span className="flex items-center gap-2">
+            <input
+              value={mine[q.gap] || ""}
+              onChange={(e) => onGaps({ ...mine, [q.gap]: e.target.value })}
+              placeholder={`e.g. ${q.example}`}
+              aria-label={`${q.label}, for example ${q.example}`}
+              className="min-w-0 flex-1 px-3 font-normal"
+              style={{ background: C.bg, color: C.yellow, border: `1px solid ${C.line}`, borderRadius: 6, minHeight: 46, fontSize: 17 }}
+            />
+            {q.after && <span className="font-normal">{q.after}</span>}
+          </span>
+        </label>
+      )),
+    },
+    {
+      title: "Ask Gemini",
+      done: didCopy && opened,
+      body: (
+        <>
+          <Go colour={C.aqua} disabled={needsCode && !code} onClick={doCopy}>
+            {copied === "yes" ? "Copied ✓" : "1. Copy prompt"}
+          </Go>
+          {needsCode && (
+            <p className="text-sm" style={{ color: code ? C.dim : C.orange, marginTop: -4 }}>
+              {code ? "Your saved code goes in by itself." : "Save your code in step 2 first."}
+            </p>
+          )}
+          <Go colour={C.aqua} href={GEMINI} onClick={() => setOpened(true)}>
+            2. Open Gemini
+          </Go>
+          <p className="text-sm">Paste it in the chat and press send.</p>
+          <button onClick={() => setWhole(true)} className="mt-auto self-start text-sm underline" style={{ color: C.dim, minHeight: 36 }}>
+            See the whole prompt
+          </button>
+        </>
+      ),
+    },
+    {
+      title: "Then",
+      done: false,
+      body: (
+        <>
+          <p>{card.then}</p>
+          <p className="text-sm" style={{ color: C.dim }}>
+            Never type your full name, your school or a password into Gemini.
+          </p>
+          <div className="mt-auto">
+            {last ? (
+              <Go colour={C.pink} onClick={onNext}>
+                Next: bring it back
+              </Go>
+            ) : (
+              <Go colour={C.violet} onClick={onBack}>
+                Pick another card
+              </Go>
+            )}
+          </div>
+        </>
+      ),
+    },
+  ].filter(Boolean);
+  const now = steps.findIndex((s) => !s.done);
+
   return (
-    <div className="flex max-w-3xl flex-col gap-5">
-      <div>
-        <button onClick={onBack} className="inline-flex items-center text-sm underline" style={{ color: C.aqua, minHeight: 44 }}>
+    <div className="flex flex-col gap-4">
+      <div className="flex items-center gap-4">
+        <Pic card={card} size="clamp(56px, 9vw, 76px)" />
+        <div className="min-w-0 flex-1">
+          <p className="text-sm font-bold uppercase" style={{ color: C.dim, letterSpacing: "0.12em" }}>
+            {card.group}
+          </p>
+          <h2 className="text-2xl leading-tight md:text-3xl">{card.name}</h2>
+        </div>
+        <button onClick={onBack} className="shrink-0 px-4 text-base font-bold" style={{ minHeight: 44, borderRadius: 999, border: `1.5px solid ${C.line}`, color: C.ink }}>
           ← All cards
         </button>
       </div>
-      <div className="flex items-center gap-4">
-        <Pic card={card} size="clamp(88px, 22vw, 128px)" />
-        <div>
-          <p className="text-xs font-bold uppercase" style={{ color: C.dim, letterSpacing: "0.14em" }}>
-            {card.group}
-          </p>
-          <h2 className="text-2xl">{card.name}</h2>
-        </div>
+      <div className={`grid gap-3 md:grid-cols-2 ${steps.length === 4 ? "lg:grid-cols-4" : "lg:grid-cols-3"}`}>
+        {steps.map((s, i) => (
+          <StepBox key={s.title} n={i + 1} title={s.title} colour={STEP_COLOURS[i]} state={s.done ? "done" : i === now ? "now" : i < now ? "now" : "later"}>
+            {s.body}
+          </StepBox>
+        ))}
       </div>
-      <Step n={n++} title="First">
-        <p className="text-sm" style={{ maxWidth: "62ch" }}>
-          {card.first}
-        </p>
-      </Step>
-      {lines.length > 0 && (
-        <Step n={n++} title="Fill in the gaps">
-          {lines.map((line, i) => (
-            <p key={i} className="text-sm" style={{ lineHeight: 2.2 }}>
-              {line.map((p, j) =>
-                p.gap !== undefined ? (
-                  <input
-                    key={j}
-                    value={mine[p.gap] || ""}
-                    onChange={(e) => onGaps({ ...mine, [p.gap]: e.target.value })}
-                    placeholder={`e.g. ${p.example}`}
-                    aria-label={`${(line.slice(0, j).filter((x) => x.text).map((x) => x.text).join(" ").trim().replace(/[:,]$/, "") || "Fill in")}, for example ${p.example}`}
-                    size={Math.min(28, Math.max(10, p.example.length + 6))}
-                    className="mx-1 max-w-full px-2"
-                    style={{ background: C.panel, color: C.yellow, border: `1px solid ${C.line}`, minHeight: 40, fontSize: 16 }}
-                  />
-                ) : (
-                  <React.Fragment key={j}>{p.text}</React.Fragment>
-                )
-              )}
-            </p>
-          ))}
-        </Step>
-      )}
-      <Step n={n++} title="Copy it into Gemini">
-        {needsCode && (
-          <p className="text-sm" style={{ color: code ? C.dim : C.orange }}>
-            {code ? "Your saved code goes in by itself." : "Save your code in step 2 first. It goes in by itself."}
-          </p>
-        )}
-        <div className="flex flex-wrap items-center gap-3">
-          <BigButton color={C.aqua} disabled={needsCode && !code} why="Save your code in step 2 first" onClick={() => copy(fillPrompt(card.prompt, mine, code))}>
-            {copied === "yes" ? "Copied" : "Copy prompt"}
-          </BigButton>
-          <a href={GEMINI} target="_blank" rel="noreferrer" className="inline-flex items-center text-sm underline" style={{ color: C.aqua, minHeight: 44 }}>
-            Open Gemini
-          </a>
-          <span role="status" className="text-sm" style={{ color: C.orange }}>
-            {copied === "no" ? "This device would not copy. Open the whole prompt below, select it and copy it." : copied === "yes" && empty > 0 ? `${empty} gap${empty === 1 ? " is" : "s are"} still empty.` : ""}
-          </span>
-        </div>
-        <details className="text-sm" open={copied === "no" || undefined}>
-          <summary className="inline-flex cursor-pointer items-center underline" style={{ color: C.dim, minHeight: 44 }}>
-            See the whole prompt
-          </summary>
-          <div className="mt-1 p-4" style={{ ...box, whiteSpace: "pre-wrap", lineHeight: 1.6, overflowWrap: "anywhere" }}>
-            {fillPrompt(card.prompt, mine, code)}
-          </div>
-        </details>
-      </Step>
-      <Step n={n++} title="Then">
-        <p className="text-sm" style={{ maxWidth: "62ch" }}>
-          {card.then}
-        </p>
-      </Step>
-      <p className="text-sm" style={{ color: C.dim }}>
-        Never type your full name, your school or a password into Gemini.
+      <p role="status" className="text-base" style={{ color: C.orange }}>
+        {copied === "no" ? "This device would not copy. Select the words in the box and copy them yourself." : ""}
       </p>
-      {card.id === "feedback" && (
-        <div>
-          <BigButton color={C.pink} onClick={onNext}>
-            Next: bring it back
-          </BigButton>
+      {whole && (
+        <div role="dialog" aria-modal="true" aria-label="The whole prompt" className="fixed inset-0 z-50 grid place-items-center p-4" style={{ background: "rgba(0,0,0,0.72)" }} onClick={() => setWhole(false)}>
+          <div className="flex w-full max-w-2xl flex-col gap-3 p-5" style={{ background: C.panel, border: `1px solid ${C.line}`, borderRadius: 10, maxHeight: "85vh" }} onClick={(e) => e.stopPropagation()}>
+            <h3 className="text-xl">The whole prompt</h3>
+            <div className="overflow-y-auto p-4 text-base" style={{ ...box, whiteSpace: "pre-wrap", lineHeight: 1.6, overflowWrap: "anywhere", userSelect: "text" }}>
+              {text}
+            </div>
+            <div className="flex flex-wrap gap-3">
+              <div className="w-48">
+                <Go colour={C.aqua} disabled={needsCode && !code} onClick={doCopy}>
+                  {copied === "yes" ? "Copied ✓" : "Copy prompt"}
+                </Go>
+              </div>
+              <div className="w-32">
+                <Go colour={C.ink} onClick={() => setWhole(false)}>
+                  Close
+                </Go>
+              </div>
+            </div>
+          </div>
         </div>
       )}
     </div>
