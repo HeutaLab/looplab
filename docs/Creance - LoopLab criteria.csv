@@ -1,0 +1,10 @@
+﻿Term,Subject,Topic,Success criteria,Extra column name,Extra column type,Ref
+,Computing,LoopLab,Can use play and sleep to make a tune,,,ll-notes
+,Computing,LoopLab,Can repeat music with a loop,,,ll-loops
+,Computing,LoopLab,Can build a beat with sample,,,ll-drums
+,Computing,LoopLab,Can choose an instrument with use_synth,,,ll-synth
+,Computing,LoopLab,Can run two live_loops together,,,ll-live
+,Computing,LoopLab,Can use choose or rrand,,,ll-random
+,Computing,LoopLab,Can find and fix a bug by listening,,,ll-debug
+,Computing,LoopLab,Can make a track in Sonic Pi,,,ll-create
+,Computing,LoopLab,Can use feedback to improve a track,,,ll-improve

@@ -7,7 +7,7 @@ import { CodeLine } from "../ui/CodeLine.jsx";
 import { NoteHighway } from "../ui/NoteHighway.jsx";
 import { BigButton, Chip, Mentor } from "../ui/controls.jsx";
 
-export function TogetherPhase({ mentor, level, playInfo, playTag, elapsed, playLines, playMulti, stopAll, completePhase }) {
+export function TogetherPhase({ mentor, level, playInfo, playTag, elapsed, playLines, playMulti, stopAll, completePhase, onTry }) {
   const tg = level.together;
   const bpm = tg.bpm || 60;
   const play = (lines, tag, onEnd, maxDur = 0) =>
@@ -66,6 +66,7 @@ export function TogetherPhase({ mentor, level, playInfo, playTag, elapsed, playL
     // Show the hint straight away instead of at the end of playback: a wrong
     // chip in a `sleep` blank meant 30-70 seconds of silence before the player
     // was told anything. They still hear their attempt, capped to MAX_PREVIEW.
+    if (onTry) onTry(correct);
     if (!correct) setMsg(tg.hint);
     play(substituted(false), "mine", () => {
       if (correct) setWon(true);

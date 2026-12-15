@@ -55,7 +55,9 @@ for (let i = 0; i < LEVELS.length; i++) {
 }
 
 // ---------- it must say what it is ----------
-check("report states nothing was sent anywhere", /no\s*\naccounts and sends nothing anywhere|sends nothing anywhere/.test(full));
+check("report states nothing was sent anywhere", /LoopLab sent\s+it nowhere/.test(full));
+const inClass = buildReport({ name: "Sam", stars: [3, 0, 0, 0, 0, 0], records: {}, cls: "5A" });
+check("a class report says the teacher has it, and never claims nothing was sent", /saved for the\s+class teacher/.test(inClass) && !/nowhere/.test(inClass));
 check("report is markdown a teacher can paste", /^# LoopLab/.test(full) && /\| Level \| Stars \|/.test(full));
 
 console.log(`${fail === 0 ? "ALL PASS" : fail + " FAILURES"}  (${LEVELS.length} levels, ${TRACKS.length} tracks)`);

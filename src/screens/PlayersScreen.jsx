@@ -3,8 +3,8 @@ import { MAX_PROFILES } from "../state/storage.js";
 import { C } from "../theme.js";
 import { BigButton, Chip, Mentor } from "../ui/controls.jsx";
 
-export function PlayersScreen({ players, currentId, onOpen, onAdd, onRemove, onBack }) {
-  const [adding, setAdding] = useState(players.length === 0);
+export function PlayersScreen({ players, currentId, onOpen, onAdd, onRemove, onBack, onJoin, unsent }) {
+  const [adding, setAdding] = useState(false);
   const [draft, setDraft] = useState("");
   const [confirmId, setConfirmId] = useState(null);
   const full = players.length >= MAX_PROFILES;
@@ -20,7 +20,25 @@ export function PlayersScreen({ players, currentId, onOpen, onAdd, onRemove, onB
         <h1 className="text-lg font-semibold">Who's playing?</h1>
       </div>
 
-      <Mentor text={players.length ? "Tap your name to carry on where you left off." : "Add your name so the game keeps your stars for you — nobody else's." } />
+      <Mentor text={players.length ? "Tap your name to carry on where you left off." : "Sign in with your class, or add your name to play on this device." } />
+
+      {unsent && (
+        <p role="alert" className="text-sm font-bold" style={{ color: C.orange }}>
+          The last bit of class work did not reach your teacher. It is safe on this device: sign in here again when the internet is back.
+        </p>
+      )}
+
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2 p-4" style={{ background: C.panel, borderLeft: `4px solid ${C.yellow}` }}>
+        <span className="flex-1" style={{ minWidth: 200 }}>
+          <strong className="block">Doing this with your class?</strong>
+          <span className="text-sm" style={{ color: C.dim }}>
+            Sign in with your class code word to save your score for your teacher.
+          </span>
+        </span>
+        <BigButton color={C.yellow} onClick={onJoin}>
+          Join my class
+        </BigButton>
+      </div>
 
       <ul className="flex flex-col" style={{ borderTop: `1px solid ${C.line}` }}>
         {players.map((p) => {
@@ -104,7 +122,7 @@ export function PlayersScreen({ players, currentId, onOpen, onAdd, onRemove, onB
       ) : (
         <div>
           <BigButton color={C.aqua} disabled={full} onClick={() => setAdding(true)}>
-            {full ? "This device is full (40 players)" : "New player"}
+            {full ? "This device is full (40 players)" : "Play without a class"}
           </BigButton>
         </div>
       )}

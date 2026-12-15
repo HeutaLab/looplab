@@ -29,6 +29,11 @@ class Boundary extends React.Component {
 }
 
 /* No layout here on purpose — the component owns its own width and breakpoints. */
+/* The teacher's pages share the address but not the download: a pupil's iPad
+   never fetches them. */
+const Teacher = React.lazy(() => import("./teacher/Teacher.jsx"));
+const forTeacher = /^\/teacher\/?$/.test(window.location.pathname);
+
 const container = document.getElementById("root");
 
 /* Vite re-runs this module on every hot update. Reuse the root that already
@@ -39,7 +44,13 @@ const root = (container._looplabRoot ??= createRoot(container));
 root.render(
   <React.StrictMode>
     <Boundary>
-      <LoopLab />
+      {forTeacher ? (
+        <React.Suspense fallback={null}>
+          <Teacher />
+        </React.Suspense>
+      ) : (
+        <LoopLab />
+      )}
     </Boundary>
   </React.StrictMode>
 );

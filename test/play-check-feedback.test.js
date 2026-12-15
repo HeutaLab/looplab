@@ -27,11 +27,12 @@ function runPlayMine(tg, fills) {
     },
     MAX_PREVIEW,
     safeNum: mod.safeNum,
+    onTry: (right) => calls.push({ fn: "onTry", right }),
   };
   const fn = new Function(
-    "tg", "fills", "setMsg", "setWon", "play", "MAX_PREVIEW", "safeNum",
+    "tg", "fills", "setMsg", "setWon", "play", "MAX_PREVIEW", "safeNum", "onTry",
     `${substitutedSrc}\n${playMineSrc}\nreturn playMine;`
-  )(stubs.tg, stubs.fills, stubs.setMsg, stubs.setWon, stubs.play, stubs.MAX_PREVIEW, stubs.safeNum);
+  )(stubs.tg, stubs.fills, stubs.setMsg, stubs.setWon, stubs.play, stubs.MAX_PREVIEW, stubs.safeNum, stubs.onTry);
   fn();
   return calls;
 }

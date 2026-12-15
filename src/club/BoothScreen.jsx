@@ -60,6 +60,7 @@ export function BoothScreen({
   draft,
   saveDraft,
   onDone,
+  onTry,
   back,
 }) {
   const [fills, setFills] = useState(() => savedFills(draft, track.id));
@@ -172,6 +173,7 @@ export function BoothScreen({
       return;
     }
     const right = kind === site.type && String(v) === String(site.clean);
+    if (onTry) onTry(right);
     setFills({ ...fills, [holeKey]: v });
     setHint(right ? "" : site.hint);
     setTyped("");

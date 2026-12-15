@@ -9,7 +9,7 @@ import { BigButton, Stars } from "./controls.jsx";
    confetti in the channel colours, and the three stars they actually earned,
    drawn at a size you can see from the next table. The global
    prefers-reduced-motion rule stops all of it moving for anyone who asked. */
-export function CelebrateOverlay({ level, mentor, hasNext, onMap, onNext, onStay }) {
+export function CelebrateOverlay({ level, mentor, hasNext, onMap, onNext, onStay, onCert }) {
   const confetti = useMemo(
     () =>
       Array.from({ length: 26 }, (_, i) => ({
@@ -63,6 +63,9 @@ export function CelebrateOverlay({ level, mentor, hasNext, onMap, onNext, onStay
         </p>
         <div className="mt-5 flex flex-col gap-2">
           {hasNext && <BigButton onClick={onNext}>Next level</BigButton>}
+          <BigButton color={C.yellow} onClick={onCert}>
+            See my certificate
+          </BigButton>
           <BigButton color={C.aqua} onClick={onStay}>
             Keep jamming here
           </BigButton>

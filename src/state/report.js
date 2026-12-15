@@ -17,7 +17,7 @@ export function levelMode(i) {
   return b && b.codeMode ? b.codeMode : "chips";
 }
 
-export function buildReport({ name, stars, records, when }) {
+export function buildReport({ name, stars, records, when, cls }) {
   const date = (when || new Date()).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
   const star = (n) => (n > 0 ? "★".repeat(n) + "☆".repeat(3 - n) : "not started");
   const who = (name || "").trim() || "(no name given)";
@@ -62,9 +62,13 @@ ${canDebug}
 ${canPerform}
 
 ---
-*Made in LoopLab. Everything above was done on this device — LoopLab has no
-accounts and sends nothing anywhere. This report was copied or saved by the
-student themselves.*
+${
+  cls
+    ? `*Made in LoopLab, signed in with class ${cls}. The same work is saved for the
+class teacher.*`
+    : `*Made in LoopLab. Everything above was done on this device, and LoopLab sent
+it nowhere. This report was copied or saved by the student themselves.*`
+}
 `;
 }
 

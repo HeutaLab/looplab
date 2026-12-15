@@ -12,6 +12,9 @@ export const PROFILES_KEY = "looplab:profiles";
 
 export const DEVICE_KEY = "looplab:device";
 
+/* Who is signed in to a class on this device. Only there while they are. */
+export const CLASS_KEY = "looplab:class";
+
 export const profileKey = (id) => `looplab:profile:${id}`;
 
 export const MAX_PROFILES = 40;

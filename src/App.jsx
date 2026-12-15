@@ -4,6 +4,7 @@ import { TRACKS } from "./data/tracks.js";
 import { useAudio } from "./engine/audio.js";
 import { usePlayers } from "./state/usePlayers.js";
 import { useClock } from "./hooks/useClock.js";
+import { JoinScreen } from "./screens/JoinScreen.jsx";
 import { ClubScreen } from "./screens/ClubScreen.jsx";
 import { DJScreen } from "./screens/DJScreen.jsx";
 import { LevelScreen } from "./screens/LevelScreen.jsx";
@@ -11,8 +12,11 @@ import { MapScreen } from "./screens/MapScreen.jsx";
 import { PlayersScreen } from "./screens/PlayersScreen.jsx";
 import { ReportScreen } from "./screens/ReportScreen.jsx";
 import { TeacherPanel } from "./screens/TeacherPanel.jsx";
-import { device, profiles } from "./state/profiles.js";
+import { device } from "./state/profiles.js";
 import { mergeProgress } from "./state/progressCode.js";
+import { CERTS, clubDone, earned, scoreOf } from "./state/score.js";
+import { TracksScreen } from "./tracks/TracksScreen.jsx";
+import { CertificateModal } from "./ui/CertificateModal.jsx";
 import { C, TYPE } from "./theme.js";
 import { CREW } from "./data/crew.js";
 import { CelebrateOverlay } from "./ui/CelebrateOverlay.jsx";
@@ -37,23 +41,90 @@ export default function LoopLab() {
   const [trackIdx, setTrackIdx] = useState(0);
   const [celebrate, setCelebrate] = useState(false);
 
+  const [showCert, setShowCert] = useState(null);
+  /* A teacher's class link is /?class=5A. It only picks the class on the
+     sign-in screen; the code word is still needed. */
+  const [linkClass] = useState(() => new URLSearchParams(window.location.search).get("class") || "");
+
   const {
+    work, tracks, setTracks, certs, setCerts, note, clearWork,
+    session, sync, signIn, signOut, openTracksHere, setOpenTracksHere,
     stars, setStars, records, setRecords, loaded, persist,
     players, playerId, player, name,
     draft, saveDraft, clearDraft, setDraft,
     volume, setVolume, muted, setMuted, askHeadphones, setAskHeadphones,
     pin, setPin,
     openPlayer: openPlayerState, addPlayer: addPlayerState, removePlayer: removePlayerState, renamePlayer,
-  } = usePlayers({ onNoPlayers: () => setScreen("players") });
+  } = usePlayers({ onNoPlayers: () => setScreen((s) => (s === "join" ? s : "players")) });
 
   /* The hook owns the data; moving between screens stays here. */
   const openPlayer = async (id) => { await openPlayerState(id); setScreen("map"); };
   const addPlayer = async (n) => { await addPlayerState(n); setScreen("map"); };
+  const joinClass = async (who) => { await signIn(who); setScreen("map"); };
+  const leaveClass = async () => {
+    const sent = await signOut();
+    setScreen("players");
+    if (!sent) setLeftUnsent(true);
+  };
+  const [leftUnsent, setLeftUnsent] = useState(false);
   const removePlayer = async (id) => { if (await removePlayerState(id)) setScreen("players"); };
 
   const { playInfo, playTag, playLines, playMulti, stopAll, ensureAudio, trigger, unlockMedia, synthsRef } = useAudio({ volume, muted });
 
   useEffect(() => () => stopAll(), []);
+
+  /* Arriving by a class link opens sign-in, unless they are already in that class. */
+  useEffect(() => {
+    if (!loaded || !linkClass) return;
+    if (!session || session.cls.toLowerCase() !== linkClass.toLowerCase()) setScreen("join");
+    window.history.replaceState(null, "", window.location.pathname);
+  }, [loaded]);
+
+  /* Which thing they are working on, for the time and tries a teacher sees. */
+  const working =
+    screen === "level" ? `level:${LEVELS[levelIdx].id}` : screen === "dj" ? `club:${TRACKS[trackIdx].id}` : screen === "tracks" ? "tracks" : null;
+  const workingRef = useRef(working);
+  workingRef.current = working;
+  useEffect(() => {
+    if (working) note(working, "opens");
+  }, [working]);
+  /* Time counts only while somebody is there: the page is showing, and it was
+     touched in the last two minutes or they are inside the Sonic Pi frame. */
+  useEffect(() => {
+    let touched = Date.now();
+    const touch = () => (touched = Date.now());
+    window.addEventListener("pointerdown", touch);
+    window.addEventListener("keydown", touch);
+    const t = setInterval(() => {
+      const here = document.visibilityState === "visible" && (Date.now() - touched < 120000 || document.activeElement?.tagName === "IFRAME");
+      if (here && workingRef.current) note(workingRef.current, "secs", 30);
+    }, 30000);
+    return () => {
+      clearInterval(t);
+      window.removeEventListener("pointerdown", touch);
+      window.removeEventListener("keydown", touch);
+    };
+  }, []);
+  const onTry = (right) => {
+    if (!workingRef.current) return;
+    note(workingRef.current, "tries");
+    if (!right) note(workingRef.current, "wrong");
+  };
+
+  /* Certificates are dated the first time they are earned. A level has its own
+     celebration with the certificate on it and Own Tracks shows a button, so
+     nothing covers a sentence being typed. The Club has neither, so its
+     certificate opens by itself. */
+  useEffect(() => {
+    if (!loaded || !playerId) return;
+    const fresh = CERTS.filter((c) => !certs[c.id] && earned(c.id, work));
+    if (!fresh.length) return;
+    const at = new Date().toISOString();
+    setCerts((cur) => ({ ...cur, ...Object.fromEntries(fresh.map((c) => [c.id, at])) }));
+    if (screen === "dj" && fresh.some((c) => c.id === "club")) setShowCert("club");
+  }, [stars, records, tracks, loaded, playerId]);
+
+  const tracksOpen = clubDone(records) || !!(session && session.openTracks) || (!session && openTracksHere);
 
   const elapsed = useClock(playInfo);
   const level = LEVELS[levelIdx];
@@ -78,7 +149,7 @@ export default function LoopLab() {
 
   /* muted and the player's name reach the booth too: "Silence the room" is the
      same mute the shell owns, so it survives leaving the track. */
-  const shared = { playInfo, playTag, elapsed, playLines, playMulti, stopAll, ensureAudio, trigger, unlockMedia, synthsRef, draft, saveDraft, clearDraft, muted, setMuted, playerName: name };
+  const shared = { playInfo, playTag, elapsed, playLines, playMulti, stopAll, ensureAudio, trigger, unlockMedia, synthsRef, draft, saveDraft, clearDraft, muted, setMuted, playerName: name, onTry };
 
   return (
     <div className="min-h-screen w-full" style={{ background: C.bg, color: C.ink, fontFamily: TYPE.ui }}>
@@ -173,7 +244,16 @@ export default function LoopLab() {
             onHoldEnd={holdEnd}
             onOpen={openLevel}
             onReport={() => setScreen("report")}
-            onSwitch={() => setScreen("players")}
+            onSwitch={session ? leaveClass : () => setScreen("players")}
+            session={session}
+            sync={sync}
+            onSignInAgain={() => setScreen("join")}
+            work={work}
+            tracksOpen={tracksOpen}
+            onTracks={() => {
+              stopAll();
+              setScreen("tracks");
+            }}
             onClub={() => {
               stopAll();
               setScreen("club");
@@ -199,18 +279,22 @@ export default function LoopLab() {
           <TeacherPanel
             pin={pin}
             playerName={name}
+            inClass={!!session}
+            tracksOpen={openTracksHere}
+            onTracksOpen={async (on) => {
+              setOpenTracksHere(on);
+              await device.write({ ...(await device.read()), openTracks: on });
+            }}
             onPin={async (np) => {
               setPin(np);
-              await device.write({ pin: np });
+              await device.write({ ...(await device.read()), pin: np });
             }}
             onUnlockAll={() => {
               setStars(LEVELS.map(() => 3));
               setTeacher(false);
             }}
             onResetPlayer={() => {
-              setStars(LEVELS.map(() => 0));
-              setRecords({});
-              setDraft({});
+              clearWork();
               setTeacher(false);
             }}
             onPlayers={() => {
@@ -229,13 +313,29 @@ export default function LoopLab() {
             onAdd={addPlayer}
             onRemove={removePlayer}
             onBack={playerId ? () => setScreen("map") : null}
+            onJoin={() => {
+              setLeftUnsent(false);
+              setScreen("join");
+            }}
+            unsent={leftUnsent}
           />
+        )}
+
+        {screen === "join" && (
+          <JoinScreen startClass={linkClass || (session && session.cls)} onJoin={joinClass} onBack={() => setScreen(playerId ? "map" : "players")} />
+        )}
+
+        {screen === "tracks" && (
+          <TracksScreen tracks={tracks} setTracks={setTracks} records={records} certs={certs} onCert={setShowCert} onTry={onTry} back={() => setScreen("map")} />
         )}
 
         {screen === "report" && (
           <ReportScreen
             stars={stars}
             records={records}
+            work={work}
+            session={session}
+            onCert={setShowCert}
             name={name}
             /* One name, on the player. The report used to keep its own, which
                meant two places to change it and a report that could disagree
@@ -246,6 +346,7 @@ export default function LoopLab() {
               const merged = mergeProgress({ stars, records }, incoming);
               const changed = JSON.stringify(merged) !== JSON.stringify({ stars, records });
               if (changed) {
+                note("code", "opens"); // stars that were typed in, so the teacher can tell
                 setStars(merged.stars);
                 setRecords(merged.records);
               }
@@ -300,7 +401,14 @@ export default function LoopLab() {
               openLevel(levelIdx + 1);
             }}
             onStay={() => setCelebrate(false)}
+            onCert={() => {
+              setCelebrate(false);
+              setShowCert(`level-${level.id}`);
+            }}
           />
+        )}
+        {showCert && certs[showCert] && (
+          <CertificateModal id={showCert} name={name} cls={session ? session.cls : ""} date={certs[showCert]} score={scoreOf(work).total} onClose={() => setShowCert(null)} />
         )}
       </div>
     </div>

@@ -8,9 +8,17 @@
 #
 # `no-transform` tells Cloudflare not to modify the payload, which stops the
 # injection for this hostname only. heutalab.com keeps its own analytics.
+# Since December 2026 a pupil signed in with a class code does save to LoopLab's
+# own /api. Everyone else still sends nothing, and nobody is tracked.
+#
+# The two Cross-Origin lines let the real Sonic Pi, framed on Own Tracks, share
+# memory with its sound engine. Without them it still plays but cannot record.
+#
 # Keep max-age=0 + must-revalidate so a deploy is picked up immediately.
 /*
   Cache-Control: public, max-age=0, must-revalidate, no-transform
+  Cross-Origin-Opener-Policy: same-origin
+  Cross-Origin-Embedder-Policy: require-corp
 
 # Hashed filenames, so these can be cached hard — still no-transform.
 /assets/*

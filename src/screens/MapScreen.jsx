@@ -4,9 +4,15 @@ import { LEVELS } from "../data/levels.js";
 import { TRACK_LEVELS, TRACKS, levelsDone, trackOpen } from "../data/tracks.js";
 import { C, CHANNEL, CLUB, TYPE } from "../theme.js";
 import { Chip, Mentor, Rule, Stars } from "../ui/controls.jsx";
+import { CERTS, MAX, scoreOf } from "../state/score.js";
+import { liveTracks } from "../state/work.js";
 
-export function MapScreen({ stars, records, loaded, persist, playerName, onOpen, onClub, onReport, onSwitch, onHoldStart, onHoldEnd }) {
+export function MapScreen({ stars, records, loaded, persist, playerName, onOpen, onClub, onReport, onSwitch, onHoldStart, onHoldEnd, work, session, sync, onSignInAgain, tracksOpen, onTracks }) {
   const clubOpen = stars[1] >= 3;
+  const medals = TRACKS.filter((t) => records[t.id]).length;
+  const myTracks = liveTracks(work.tracks).length;
+  const total = scoreOf(work).total;
+  const wonCerts = CERTS.filter((c) => work.certs[c.id]).length;
   /* Counted over the crate, not over what is saved: a child can still hold
      gold on a record that has since left the shelf. */
   const golds = TRACKS.filter((t) => records[t.id] === "gold").length;
@@ -66,9 +72,15 @@ export function MapScreen({ stars, records, loaded, persist, playerName, onOpen,
           </div>
         </div>
         {playerName && (
-          <div className="text-[11px] font-bold uppercase" style={{ color: C.yellow, letterSpacing: "0.16em" }}>
-            Playing · {playerName}
-          </div>
+          <button onClick={onReport} className="text-left md:text-right" aria-label={`${playerName}: ${total} points, ${wonCerts} certificate${wonCerts === 1 ? "" : "s"}. Open my progress`}>
+            <span className="block text-[11px] font-bold uppercase" style={{ color: C.yellow, letterSpacing: "0.16em" }}>
+              Playing · {playerName}
+              {session && ` · ${session.cls}`}
+            </span>
+            <span className="block text-sm tabular-nums" style={{ color: C.ink }}>
+              {total} of {MAX.total} points · {wonCerts} of {CERTS.length} certificates
+            </span>
+          </button>
         )}
       </div>
       <Mentor live={false} text="Train in the Studio, then take the booth in The Club: fix real dance tracks, then perform them live and keep the crowd jumping. Let's go!" />
@@ -220,6 +232,25 @@ export function MapScreen({ stars, records, loaded, persist, playerName, onOpen,
           </span>
         </span>
       </button>
+
+      <Rule>Own Tracks</Rule>
+      <button
+        onClick={() => (tracksOpen ? onTracks() : say("Own Tracks is locked. Win a medal on every Club record to open it."))}
+        aria-disabled={!tracksOpen || undefined}
+        className="p-4 text-left"
+        style={{ background: tracksOpen ? C.panel : "#202529", border: `1px solid ${tracksOpen ? C.pink : C.line}`, borderRadius: 4 }}
+      >
+        <span className="block text-lg font-semibold" style={{ color: tracksOpen ? C.ink : C.dim }}>
+          Make your own tracks
+        </span>
+        <span className="mt-0.5 block text-sm" style={{ color: C.dim }}>
+          {tracksOpen
+            ? myTracks
+              ? `${myTracks} track${myTracks === 1 ? "" : "s"} so far. Write in the real Sonic Pi, ask Gemini, remix.`
+              : "Write one in the real Sonic Pi, get Gemini's feedback, then remix it."
+            : `Win a medal on all ${TRACKS.length} Club records to open it. You have ${medals}.`}
+        </span>
+      </button>
       <div className="text-xs" style={{ color: C.dim, lineHeight: 1.5, maxWidth: "62ch" }}>
         Everything here is real <span style={{ color: C.aqua, fontFamily: TYPE.code }}>Sonic Pi</span> — real synth names, real sample names, real live
         loops. Copy any track and run it in the free desktop app.
@@ -228,17 +259,27 @@ export function MapScreen({ stars, records, loaded, persist, playerName, onOpen,
         <Chip small onClick={onReport}>
           My progress
         </Chip>
-        <Chip small onClick={onSwitch}>
-          Switch player
-        </Chip>
         <span className="flex-1" />
+        <Chip small onClick={onSwitch}>
+          {session ? "Sign out" : "Switch player"}
+        </Chip>
         <span className="text-[11px]" style={{ color: !loaded ? C.dim : persist === false ? C.orange : C.dim }}>
           {!loaded
             ? "Loading your progress…"
+            : session
+            ? { saving: "Saving to your class…", saved: "Saved to your class", offline: "No internet: saved on this device, and sent when it is back", signin: "" }[sync] ?? ""
             : persist === false
             ? "This browser won't let the game save — your stars will vanish on reload"
-            : "Progress saved automatically"}
+            : "Progress saved on this device"}
         </span>
+        {session && sync === "signin" && (
+          <span role="alert" className="flex items-center gap-2 text-sm font-bold" style={{ color: C.orange }}>
+            Your class code has changed.
+            <Chip small onClick={onSignInAgain}>
+              Sign in again
+            </Chip>
+          </span>
+        )}
       </div>
     </div>
   );

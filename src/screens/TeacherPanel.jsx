@@ -5,7 +5,7 @@ import { DEFAULT_PIN } from "../state/storage.js";
 import { C } from "../theme.js";
 import { BigButton, Chip } from "../ui/controls.jsx";
 
-export function TeacherPanel({ pin, onPin, onUnlockAll, onResetPlayer, onPlayers, onClose, playerName }) {
+export function TeacherPanel({ pin, onPin, onUnlockAll, onResetPlayer, onPlayers, onClose, playerName, inClass, tracksOpen, onTracksOpen }) {
   const [entered, setEntered] = useState("");
   const [wrong, setWrong] = useState(false);
   const [inside, setInside] = useState(false);
@@ -60,9 +60,25 @@ export function TeacherPanel({ pin, onPin, onUnlockAll, onResetPlayer, onPlayers
               <BigButton color={C.aqua} onClick={onPlayers}>
                 Manage players
               </BigButton>
-              <BigButton color={C.violet} onClick={onUnlockAll}>
-                Unlock every level
-              </BigButton>
+              <a
+                href="/teacher"
+                className="flex items-center justify-center px-5 text-sm font-bold"
+                style={{ minHeight: 48, borderRadius: 4, border: `1.5px solid ${C.line}`, color: C.ink }}
+              >
+                Class pages: progress and marks
+              </a>
+              {/* Unlocking hands out the stars, which for a class pupil would be
+                  a score and marks they did not earn. */}
+              {!inClass && (
+                <BigButton color={C.violet} onClick={onUnlockAll}>
+                  Unlock every level
+                </BigButton>
+              )}
+              {!inClass && (
+                <BigButton color={C.violet} onClick={() => onTracksOpen(!tracksOpen)}>
+                  {tracksOpen ? "Lock Own Tracks again" : "Open Own Tracks now"}
+                </BigButton>
+              )}
               <BigButton
                 color={C.orange}
                 onClick={() => {

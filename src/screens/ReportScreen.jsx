@@ -4,14 +4,15 @@ import { decodeProgress, encodeProgress } from "../state/progressCode.js";
 import { buildReport, downloadReport } from "../state/report.js";
 import { C } from "../theme.js";
 import { BigButton, Chip, Mentor } from "../ui/controls.jsx";
+import { ScoreBoard } from "../ui/ScoreBoard.jsx";
 
-export function ReportScreen({ stars, records, name, onName, onRestore, onBack }) {
+export function ReportScreen({ stars, records, work, session, onCert, name, onName, onRestore, onBack }) {
   const [copied, setCopied] = useState(null);
   const [saved, setSaved] = useState(null);
   const [codeCopied, setCodeCopied] = useState(false);
   const [entry, setEntry] = useState("");
   const [restoreMsg, setRestoreMsg] = useState(null);
-  const text = buildReport({ name, stars, records });
+  const text = buildReport({ name, stars, records, cls: session ? session.cls : "" });
   const myCode = encodeProgress(stars, records);
 
   return (
@@ -23,7 +24,16 @@ export function ReportScreen({ stars, records, name, onName, onRestore, onBack }
         <h1 className="text-lg font-semibold">My progress</h1>
       </div>
 
-      <Mentor text="This is everything you've done so far. Put your name on it, then copy it into Google Classroom or save it for your folder." />
+      <ScoreBoard work={work} onCert={onCert} />
+
+      <Mentor
+        live={false}
+        text={
+          session
+            ? "Your teacher can already see all of this. The summary below is for Google Classroom or your folder."
+            : "This is everything you've done so far. Put your name on it, then copy it into Google Classroom or save it for your folder."
+        }
+      />
 
       <div className="rounded-[4px] p-3" style={{ background: C.panel, border: `1px solid ${C.line}` }}>
         <label className="text-xs font-bold uppercase" style={{ color: C.dim }} htmlFor="looplab-name">
@@ -32,6 +42,7 @@ export function ReportScreen({ stars, records, name, onName, onRestore, onBack }
         <input
           id="looplab-name"
           value={name}
+          readOnly={!!session}
           onChange={(e) => onName(e.target.value.slice(0, 16))}
           placeholder="first name or nickname"
           maxLength={16}
@@ -40,7 +51,9 @@ export function ReportScreen({ stars, records, name, onName, onRestore, onBack }
           style={{ background: "#101416", color: C.ink, border: `1px solid ${C.line}`, fontSize: 16 }}
         />
         <div className="mt-1 text-[11px] font-semibold" style={{ color: C.dim }}>
-          This is the name on your player. Changing it here renames you everywhere — it stays on this device and is never sent anywhere.
+          {session
+            ? `Your name in ${session.cls}. Ask your teacher if it is spelled wrong.`
+            : "This is the name on your player. Changing it here renames you everywhere — it stays on this device and is never sent anywhere."}
         </div>
       </div>
 

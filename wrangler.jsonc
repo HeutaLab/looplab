@@ -3,14 +3,28 @@
   "name": "looplab",
   "compatibility_date": "2026-08-25",
 
-  // Static site only — there is no Worker script. LoopLab runs entirely in the
-  // browser and talks to nothing: no accounts, no API, no telemetry. That is a
-  // deliberate safeguarding position, not an oversight, so there is no `main`
-  // here and there should not be one without a decision to change that.
+  // The game is static files. The Worker only answers /api/*, and the game only
+  // calls that for a pupil signed in with a class code, or for a teacher. Playing
+  // without a class still sends nothing anywhere: test/privacy.test.js holds that.
+  // Decided December 2026, when LoopLab gained class sign-in.
+  "main": "worker/index.js",
   "assets": {
     "directory": "./dist",
-    "not_found_handling": "single-page-application"
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*"]
   },
+
+  // Class lists, pupils' work and marks. The id is a placeholder until the
+  // database is made: npx wrangler d1 create looplab
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "looplab",
+      "database_id": "00000000-0000-0000-0000-000000000000",
+      "migrations_dir": "migrations"
+    }
+  ],
 
   // Attaching the custom domain creates the DNS record and the certificate.
   "routes": [{ "pattern": "looplab.heutalab.com", "custom_domain": true }],

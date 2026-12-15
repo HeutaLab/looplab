@@ -1,7 +1,8 @@
 /* The safeguarding position, enforced in code rather than trusted to memory:
-   LoopLab has no accounts, makes no network calls after load, and sends
-   nothing anywhere. That is what the privacy one-pager promises school IT, so
-   a change that quietly breaks it should fail here rather than in a classroom.
+   a child playing without a class sends nothing anywhere. Since December 2026 a
+   child can also sign in with a class code, and then their work goes to
+   LoopLab's own class server and nowhere else. Those are the two promises, so a
+   change that quietly breaks either should fail here rather than in a classroom.
 
    The beacon that prompted this was injected by the edge, not the build, and
    was invisible to curl — so the header that blocks it is checked too. */
@@ -25,7 +26,9 @@ const files = [];
 files.push(path.join(root, "index.html"));
 
 const OFFSITE = /\b(?:https?:)?\/\/(?!localhost|127\.0\.0\.1)[a-z0-9-]+(?:\.[a-z0-9-]+)+/gi;
-const ALLOWED = [/sonic-pi\.net/i]; // named in copy as somewhere to go, never fetched
+/* Sonic Pi is a link, and the real editor shown in a frame on Own Tracks, only
+   once the child presses the button that opens it. Gemini is only ever a link. */
+const ALLOWED = [/^https:\/\/sonic-pi\.net/i, /^https:\/\/gemini\.google\.com/i];
 const offenders = [];
 for (const p of files) {
   const src = fs.readFileSync(p, "utf8");
@@ -39,12 +42,34 @@ check("no source file references an external host", offenders.length === 0, offe
 // ---------- 2. nothing may call out at runtime ----------
 const netCalls = [];
 for (const p of files.filter((f) => /\.jsx?$/.test(f))) {
+  if (path.relative(root, p) === path.join("src", "state", "classroom.js")) continue; // checked on its own below
   const src = fs.readFileSync(p, "utf8").replace(/\/\*[\s\S]*?\*\//g, "").replace(/\/\/[^\n]*/g, "");
   for (const api of ["fetch(", "XMLHttpRequest", "navigator.sendBeacon", "new WebSocket", "EventSource"]) {
     if (src.includes(api)) netCalls.push(`${path.relative(root, p)}: ${api}`);
   }
 }
-check("no network API is used anywhere", netCalls.length === 0, netCalls.join(" | "));
+check("no network API is used outside the class file", netCalls.length === 0, netCalls.join(" | "));
+
+// ---------- 2b. the class file reaches our own server, and only for a class ----------
+const classFile = fs.readFileSync(path.join(root, "src/state/classroom.js"), "utf8");
+const fetches = classFile.match(/fetch\([^,)]*/g) || [];
+check("the class file calls only LoopLab's own /api", fetches.length === 1 && fetches[0] === "fetch(`/api/${path}`", fetches.join(" | "));
+const users = files.filter((f) => /from "[^"]*\/classroom\.js"/.test(fs.readFileSync(f, "utf8"))).map((f) => path.relative(root, f)).sort();
+check(
+  "only sign-in, signed-in saving and the teacher pages can use it",
+  users.join() === ["src/screens/JoinScreen.jsx", "src/state/usePlayers.js", "src/teacher/Teacher.jsx"].join(),
+  users.join(" | ")
+);
+/* Every save and load in the player hook must sit behind a signed-in session. */
+const hook = fs.readFileSync(path.join(root, "src/state/usePlayers.js"), "utf8");
+const body = (head) => hook.slice(hook.indexOf(head), hook.indexOf("\n  }\n", hook.indexOf(head)));
+check("a save stops at once without a class", /const s = sessionRef\.current;\s*if \(!s\) return true;/.test(body("async function push(")));
+check("nothing else in the hook saves", (hook.match(/classroom\.save\(/g) || []).length === 1);
+check("loads take a session", (hook.match(/classroom\.load\(s\)/g) || []).length === 1 && (hook.match(/classroom\.load\(/g) || []).length === 1);
+
+// ---------- 2c. Sonic Pi opens on a press, never by itself ----------
+const frame = fs.readFileSync(path.join(root, "src/tracks/SonicPiFrame.jsx"), "utf8");
+check("the Sonic Pi frame waits for a press", /useState\(false\)/.test(frame) && /\{opened && \(?\s*<iframe|opened \?/.test(frame));
 
 // ---------- 3. the header that stops edge injection must stay ----------
 const headersPath = path.join(root, "public", "_headers");

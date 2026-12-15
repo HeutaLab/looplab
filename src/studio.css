@@ -166,3 +166,13 @@
   #root .studio-map h1 { font-size: 52px; }
   #root .mx-auto.max-w-md { padding-top: 50px; }
 }
+
+/* ---------- printing a certificate ---------- */
+
+.print-sheet { display: none; }
+@media print {
+  @page { size: A4 landscape; margin: 0; }
+  body:has(> .print-sheet) #root { display: none; }
+  html, body { height: auto; background: #fff; }
+  .print-sheet { display: block; width: 100%; }
+}
