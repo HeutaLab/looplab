@@ -819,6 +819,10 @@ sixty first names, each with its own code word.
   start, the end of the game and Sonic Pi inside Own Tracks for themselves. A button puts all
   three back as they were. The home screen has a **Teacher settings** link at the bottom
   that leads back to these pages.
-- **Creance:** class lists can be filled from Creance, and the marks go to Creance as a file
-  the teacher uploads there.
+- **Creance:** class lists can be filled from Creance, and the success criteria and marks go
+  straight into Creance: open it from this tab, press **Send the success criteria** once and
+  **Send the marks** any time, and Creance shows what it will add before anything changes.
+  Chrome and Edge can show Creance on the page or in its own tab; Safari and iPads use its
+  own tab. Both can also be saved as files to upload in Creance, which is the way for Creance
+  on an iPad's Home Screen or at trycreance.app, because those keep their own data.
 
