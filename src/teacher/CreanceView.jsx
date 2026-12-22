@@ -7,16 +7,20 @@ const today = () => new Date().toISOString().slice(0, 10);
 
 /* Creance keeps its data on the teacher's own device and has no server to send
    marks to. So LoopLab hands it the same sheet either way: as a file the teacher
-   uploads, or straight into Creance opened on this page, where the sheet crosses
-   inside the browser and never goes over the network. Creance reads both with
-   the same importer and shows the same "this is what will be added" step.
+   uploads, or straight into Creance opened from this page, where the sheet
+   crosses inside the browser and never goes over the network. Creance reads both
+   with the same importer and shows the same "this is what will be added" step.
 
-   Opened here, Creance is the same Creance, with the same data, as
-   creance.heutalab.com opened in this browser. Creance installed on an iPad's
-   Home Screen keeps its own data, apart from Safari, so there the files are the
-   way in. Creance's side is src/pageHandoff.js in the Creance repo. */
+   Creance opens in a frame here or in its own tab. In its own tab it always has
+   the data creance.heutalab.com has in this browser. In a frame it does in Chrome
+   and Edge, but Safari, and every browser on an iPad, gives a framed Creance an
+   empty store of its own (checked in WebKit, 22 Dec 2026), so there only the tab
+   is offered. Creance installed on an iPad's Home Screen keeps its own data that
+   no page can reach: there the files are the way in. Creance's side is
+   src/pageHandoff.js in the Creance repo. */
 const CREANCE_URL = import.meta.env.VITE_CREANCE_URL || "https://creance.heutalab.com/";
 const CREANCE_ORIGIN = new URL(CREANCE_URL).origin;
+const FRAME_IS_EMPTY = /AppleWebKit\//.test(navigator.userAgent) && !/Chrome\//.test(navigator.userAgent);
 const BOM = "﻿"; // the downloaded files start with one, so the handed sheet does too
 
 export function CreanceView({ api, classes, onSetUp }) {
@@ -56,7 +60,9 @@ export function CreanceView({ api, classes, onSetUp }) {
 
   /* ---- Creance on this page ---- */
   const frame = useRef(null);
-  const [open, setOpen] = useState(false);
+  const tab = useRef(null);
+  const [open, setOpen] = useState(""); // "frame", "tab", or "" when Creance is not open from here
+  const creance = () => (open === "frame" ? frame.current?.contentWindow : tab.current);
   const [ready, setReady] = useState(false);
   const [sending, setSending] = useState(false);
   const [heard, setHeard] = useState("");
@@ -64,7 +70,8 @@ export function CreanceView({ api, classes, onSetUp }) {
   useEffect(() => {
     if (!open) return undefined;
     const onMessage = (e) => {
-      if (e.origin !== CREANCE_ORIGIN || e.source !== frame.current?.contentWindow) return;
+      const from = open === "frame" ? frame.current?.contentWindow : tab.current;
+      if (e.origin !== CREANCE_ORIGIN || !from || e.source !== from) return;
       const m = e.data;
       if (!m || m.v !== 1) return;
       if (m.type === "creance:ready") {
@@ -72,9 +79,7 @@ export function CreanceView({ api, classes, onSetUp }) {
         setHeard((h) => h || "Creance is open. If it asks for its PIN, unlock it first.");
       } else if (m.type === "creance:received") {
         setHeard(
-          m.kind === "marks"
-            ? "Sent. Creance is showing what it will add: check it, choose the term if it asks, and press Apply."
-            : "Sent. Creance is showing what it will add: check it and press Apply."
+          `Sent. ${open === "tab" ? "Go to the Creance tab: it" : "Creance"} is showing what it will add. Check it${m.kind === "marks" ? ", choose the term if it asks," : ""} and press Apply.`
         );
       } else if (m.type === "creance:busy") {
         setHeard("Creance is still showing the last thing you sent. Finish or cancel it there first.");
@@ -83,21 +88,35 @@ export function CreanceView({ api, classes, onSetUp }) {
       }
     };
     window.addEventListener("message", onMessage);
-    const late = setTimeout(() => setHeard((h) => h || "Creance has not answered. If the space below stays blank, use the files further down instead."), 15000);
+    const late = setTimeout(() => setHeard((h) => h || "Creance has not answered. If it says a new version is ready, press Reload now there. If nothing happens, use the files further down instead."), 15000);
     return () => {
       window.removeEventListener("message", onMessage);
       clearTimeout(late);
     };
   }, [open]);
 
-  const toggle = () => {
-    setOpen((o) => !o);
+  const show = (how) => {
+    setOpen(how);
     setReady(false);
     setHeard("");
   };
 
-  const send = (kind, csv) =>
-    frame.current?.contentWindow?.postMessage({ type: "creance:send", v: 1, from: "LoopLab", kind, csv: BOM + csv }, CREANCE_ORIGIN);
+  const openTab = () => {
+    if (open === "tab" && tab.current && !tab.current.closed) return tab.current.focus();
+    tab.current = window.open(CREANCE_URL, "creance-from-looplab");
+    show(tab.current ? "tab" : "");
+    if (!tab.current) setHeard("The browser stopped the new tab. Allow pop-ups for this page, then press the button again.");
+  };
+
+  const send = (kind, csv) => {
+    if (open === "tab" && tab.current?.closed) {
+      show("");
+      setHeard("The Creance tab has been closed. Open it again, then send.");
+      return false;
+    }
+    creance()?.postMessage({ type: "creance:send", v: 1, from: "LoopLab", kind, csv: BOM + csv }, CREANCE_ORIGIN);
+    return true;
+  };
 
   const sendMarks = async () => {
     setSending(true);
@@ -106,8 +125,7 @@ export function CreanceView({ api, classes, onSetUp }) {
       const built = await buildMarks();
       if (!built.marks) setHeard(NOBODY);
       else {
-        send("marks", built.csv);
-        setHeard(`Sending ${counted(built)}…`);
+        if (send("marks", built.csv)) setHeard(`Sending ${counted(built)}…`);
       }
     } catch (e) {
       setHeard(e.message);
@@ -120,7 +138,7 @@ export function CreanceView({ api, classes, onSetUp }) {
       <div className="t-head">
         <div>
           <h2>Send marks to Creance</h2>
-          <p>Open Creance on this page and send the criteria and marks straight in, or use files, the way the Year 4 game maker does. Either way Creance shows you what it will add before anything changes.</p>
+          <p>Open Creance from this page and send the criteria and marks straight in, or use files, the way the Year 4 game maker does. Either way Creance shows you what it will add before anything changes.</p>
         </div>
       </div>
 
@@ -135,16 +153,21 @@ export function CreanceView({ api, classes, onSetUp }) {
       </section>
 
       <section>
-        <h3>2. Send straight into Creance, on this page</h3>
+        <h3>2. Send straight into Creance</h3>
         <p className="t-text">
-          This is the same Creance, with the same classes and marks, as opening Creance in this browser on this computer. The marks go from this page into Creance inside your browser, not over the internet.
+          This opens creance.heutalab.com with the classes and marks it already has in this browser. The marks go from this page into Creance inside your browser, not over the internet.
         </p>
         <p className="t-quiet">
-          If you use Creance as an app on an iPad's Home Screen, that app keeps its own data, which this page cannot reach. On that iPad, use the files below.
+          Creance as an app on an iPad's Home Screen, or at trycreance.app, keeps its own data, which this page cannot reach. For those, use the files below.
         </p>
         <div className="t-actions">
-          <button className={open ? "" : "t-main"} onClick={toggle}>
-            {open ? "Close Creance" : "Open Creance here"}
+          {!FRAME_IS_EMPTY && (
+            <button className={open ? "" : "t-main"} onClick={() => show(open === "frame" ? "" : "frame")}>
+              {open === "frame" ? "Close Creance" : "Open Creance here"}
+            </button>
+          )}
+          <button className={FRAME_IS_EMPTY && !open ? "t-main" : ""} onClick={openTab}>
+            {open === "tab" ? "Go to the Creance tab" : "Open Creance in its own tab"}
           </button>
           {open && (
             <>
@@ -157,6 +180,7 @@ export function CreanceView({ api, classes, onSetUp }) {
             </>
           )}
         </div>
+        {!open && heard && <p role="status" className="t-quiet">{heard}</p>}
         {open && (
           <>
             <label className="t-check">
@@ -166,7 +190,7 @@ export function CreanceView({ api, classes, onSetUp }) {
             <p role="status" className="t-quiet">
               {heard || (!ready ? "Opening Creance…" : real.length ? "" : "There are no real classes yet, only test ones, so there are no marks to send.")}
             </p>
-            <iframe ref={frame} src={CREANCE_URL} title="Creance" className="t-creance" />
+            {open === "frame" && <iframe ref={frame} src={CREANCE_URL} title="Creance" className="t-creance" />}
           </>
         )}
       </section>

@@ -84,9 +84,11 @@ check("the only frames are Sonic Pi's and the teacher's Creance", frames.sort().
 
 // ---------- 2d. Creance opens only when the teacher asks, and hears only Creance ----------
 const creance = fs.readFileSync(path.join(root, CREANCE_FILE), "utf8");
-check("Creance's frame waits for the teacher's press", /\{open && \(\s*<>[\s\S]*?<iframe\b/.test(creance) && (creance.match(/<iframe\b/g) || []).length === 1);
+check("Creance's frame waits for the teacher's press", /useState\(""\); \/\/ "frame"/.test(creance) && /\{open === "frame" && <iframe\b/.test(creance) && (creance.match(/<iframe\b/g) || []).length === 1);
 check("marks go to Creance's address only", /postMessage\([\s\S]*?,\s*CREANCE_ORIGIN\)/.test(creance) && !/postMessage\([^)]*["']\*["']\)/.test(creance));
-check("only Creance's own frame is listened to", /e\.origin !== CREANCE_ORIGIN \|\| e\.source !== frame\.current\?\.contentWindow/.test(creance));
+check("only the Creance opened from here is listened to", /e\.origin !== CREANCE_ORIGIN \|\| !from \|\| e\.source !== from/.test(creance));
+check("Safari and iPads are never given a frame, where Creance would be empty", /\{!FRAME_IS_EMPTY && \(\s*<button[\s\S]{0,120}"frame"/.test(creance));
+check("no other file opens a window", files.every((f) => rel(f) === CREANCE_FILE || !/window\.open\(/.test(fs.readFileSync(f, "utf8"))));
 const anyPost = files.filter((f) => rel(f) !== CREANCE_FILE && /\.postMessage\(/.test(fs.readFileSync(f, "utf8"))).map(rel);
 check("nothing else posts messages out of a page", anyPost.length === 0, anyPost.join(" | "));
 check("Sonic Pi shows only on a track page", using("SonicPiFrame").join() === "src/tracks/TrackDesk.jsx", using("SonicPiFrame").join(" | "));

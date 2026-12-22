@@ -45,8 +45,18 @@ the Creance marks file.
 
 ## Creance
 
-Same route as the Year 4 game maker: two CSV files, made on the teacher pages
-under Creance. Creance has no server, so nothing is sent automatically.
+Two sheets, made on the teacher pages under Creance: the success criteria, once,
+and the marks, any time. Creance has no server, so nothing is sent automatically.
+
+They cross in one of two ways, and Creance reads both the same and asks before it
+adds anything:
+
+- **Straight in:** Open Creance here (Chrome and Edge) or in its own tab (any
+  browser), then Send the success criteria and Send the marks. The sheet crosses
+  inside the browser. Safari and iPads get only the tab, because they give a
+  framed Creance an empty store. Creance on an iPad's Home Screen, or at
+  trycreance.app, keeps its own data and needs the files.
+- **As files**, the same route as the Year 4 game maker:
 
 1. **Classes:** Set up classes, Fill the classes from Creance. Creance matches a
    mark on class and first name, or first name and one initial.
